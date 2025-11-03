@@ -2,8 +2,26 @@ import createContextHook from '@nkzw/create-context-hook';
 import { useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { initializeApp } from 'firebase/app';
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
-import { getFirestore, doc, setDoc, getDoc } from 'firebase/firestore';
+import { 
+  getAuth, 
+  initializeAuth,
+  signInWithEmailAndPassword, 
+  createUserWithEmailAndPassword, 
+  signOut, 
+  onAuthStateChanged, 
+  sendPasswordResetEmail,
+  User as FirebaseUser 
+} from 'firebase/auth';
+import { 
+  initializeFirestore, 
+  getFirestore, 
+  doc, 
+  setDoc, 
+  getDoc, 
+  setLogLevel,
+  enableNetwork,
+  disableNetwork
+} from 'firebase/firestore';
 
 const firebaseConfig = {
   apiKey: "AIzaSyBxwv4Yj3gwbnuOROGoYe-UgLgtzklwg2o",
@@ -16,8 +34,56 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+
+let auth;
+try {
+  auth = initializeAuth(app);
+  console.log('✅ Firebase Auth initialized with React Native persistence');
+} catch (error: any) {
+  console.warn('⚠️ Firebase Auth already initialized:', error.message);
+  auth = getAuth(app);
+  console.log('🔄 Using existing Firebase Auth instance');
+}
+
+let db;
+try {
+  db = initializeFirestore(app, {
+    experimentalAutoDetectLongPolling: true,
+    experimentalForceLongPolling: true,
+    ignoreUndefinedProperties: true,
+    cacheSizeBytes: 40000000,
+  });
+  console.log('✅ Firestore initialized with React Native optimizations and offline persistence');
+} catch (error) {
+  db = getFirestore(app);
+  console.log('🔄 Using existing Firestore instance');
+}
+
+setLogLevel('error');
+
+export const enableFirebaseNetwork = async () => {
+  try {
+    await enableNetwork(db);
+    console.log('🌐 Firebase network enabled');
+  } catch (error) {
+    console.warn('Failed to enable Firebase network:', error);
+  }
+};
+
+export const disableFirebaseNetwork = async () => {
+  try {
+    await disableNetwork(db);
+    console.log('📴 Firebase network disabled');
+  } catch (error) {
+    console.warn('Failed to disable Firebase network:', error);
+  }
+};
+
+if (__DEV__) {
+  console.log('🔧 Firebase configured for React Native with automatic AsyncStorage persistence');
+  console.log('📱 Offline persistence enabled with 40MB cache');
+  console.log('🔄 Network state management utilities available');
+}
 
 interface User {
   uid: string;
@@ -30,6 +96,8 @@ interface User {
     height?: string;
     weight?: string;
     bloodGroup?: string;
+    gender?: string;
+    nationality?: string;
     allergies?: string[];
     conditions?: string[];
   };
@@ -44,21 +112,47 @@ interface AuthContextType {
   verifyOTP: (otp: string) => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (data: any) => Promise<void>;
-  isFirstTimeUser: boolean;
+  resetPassword: (email: string) => Promise<void>;
+  isFirstTimeUser: boolean | null;
 }
 
 export const [AuthProvider, useAuth] = createContextHook<AuthContextType>(() => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isFirstTimeUser, setIsFirstTimeUser] = useState(false);
+  const [isFirstTimeUser, setIsFirstTimeUser] = useState<boolean | null>(null);
+  const PENDING_PROFILE_KEY = 'pendingProfileWrite';
 
   useEffect(() => {
+    console.log('🔄 Setting up Firebase Auth state listener...');
+    
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      console.log('🔄 Auth state changed:', firebaseUser ? `User: ${firebaseUser.email}` : 'No user');
+      
       if (firebaseUser) {
+        console.log('👤 Loading user profile...');
         await loadUserProfile(firebaseUser);
+        
+        try {
+          const pending = await AsyncStorage.getItem(PENDING_PROFILE_KEY);
+          if (pending) {
+            console.log('📝 Flushing pending profile data...');
+            const data = JSON.parse(pending);
+            await setDoc(doc(db, 'users', firebaseUser.uid), {
+              ...data,
+              profileComplete: true,
+              updatedAt: new Date().toISOString(),
+            }, { merge: true });
+            await AsyncStorage.removeItem(PENDING_PROFILE_KEY);
+            console.log('✅ Pending profile data flushed');
+          }
+        } catch (e) {
+          console.warn('Pending profile flush failed (will retry later):', e);
+        }
       } else {
+        console.log('👤 No user - setting user to null');
         setUser(null);
         setLoading(false);
+        console.log('✅ Auth loading complete - no user found');
       }
     });
 
@@ -66,42 +160,69 @@ export const [AuthProvider, useAuth] = createContextHook<AuthContextType>(() => 
   }, []);
 
   const loadUserProfile = async (firebaseUser: FirebaseUser) => {
+    const baselineUser: User = {
+      uid: firebaseUser.uid,
+      email: firebaseUser.email || '',
+      displayName: firebaseUser.displayName || '',
+      phoneNumber: firebaseUser.phoneNumber || '',
+      profileComplete: false,
+    };
+    setUser(baselineUser);
     try {
-      const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
-      const userData = userDoc.data();
-      
-      const user: User = {
-        uid: firebaseUser.uid,
-        email: firebaseUser.email || '',
-        displayName: firebaseUser.displayName || userData?.displayName || '',
-        phoneNumber: firebaseUser.phoneNumber || userData?.phoneNumber || '',
-        profileComplete: userData?.profileComplete || false,
-        personalInfo: userData?.personalInfo || {}
-      };
-      
-      setUser(user);
-      setIsFirstTimeUser(!userData?.profileComplete);
-      
-      // Store in AsyncStorage for offline access
-      await AsyncStorage.setItem('user', JSON.stringify(user));
+      let userData: any | undefined;
+      try {
+        const snap = await getDoc(doc(db, 'users', firebaseUser.uid));
+        userData = snap.data();
+      } catch (err) {
+        if (__DEV__ && (err as any)?.code !== 'unavailable') {
+          console.warn('User profile fetch failed:', err);
+        }
+      }
+
+      if (userData) {
+        const mergedUser: User = {
+          uid: firebaseUser.uid,
+          email: firebaseUser.email || '',
+          displayName: firebaseUser.displayName || userData?.displayName || '',
+          phoneNumber: firebaseUser.phoneNumber || userData?.phoneNumber || '',
+          profileComplete: userData?.profileComplete || false,
+          personalInfo: userData?.personalInfo || {},
+        };
+        setUser(mergedUser);
+        
+        const isProfileIncomplete = !userData?.profileComplete;
+        
+        setIsFirstTimeUser(isProfileIncomplete);
+        setLoading(false);
+        console.log('✅ Auth loading complete - user profile loaded');
+        await AsyncStorage.setItem('user', JSON.stringify(mergedUser));
+        
+        console.log('🔍 Profile check:', {
+          profileComplete: userData?.profileComplete,
+          hasPersonalInfo: !!userData?.personalInfo,
+          personalInfoKeys: userData?.personalInfo ? Object.keys(userData.personalInfo) : [],
+          isFirstTimeUser: isProfileIncomplete
+        });
+      } else {
+        setIsFirstTimeUser(true);
+        setLoading(false);
+        await AsyncStorage.setItem('user', JSON.stringify(baselineUser));
+      }
     } catch (error) {
-      console.error('Error loading user profile:', error);
-    } finally {
+      console.warn('Error loading user profile (non-blocking):', error);
+      setIsFirstTimeUser(true);
       setLoading(false);
+      await AsyncStorage.setItem('user', JSON.stringify(baselineUser));
     }
   };
 
   const login = async (email: string, password: string) => {
     try {
-      setLoading(true);
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       console.log('Login successful for:', userCredential.user.email);
-      // User will be set via onAuthStateChanged
     } catch (error: any) {
       console.error('Login error:', error);
-      setLoading(false);
       
-      // Provide user-friendly error messages
       let errorMessage = 'Login failed';
       if (error.code === 'auth/user-not-found') {
         errorMessage = 'No account found with this email address';
@@ -131,7 +252,6 @@ export const [AuthProvider, useAuth] = createContextHook<AuthContextType>(() => 
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       console.log('Account created, setting up profile...');
       
-      // Create user profile in Firestore
       await setDoc(doc(db, 'users', userCredential.user.uid), {
         displayName: userData.name,
         phoneNumber: userData.phone,
@@ -142,12 +262,10 @@ export const [AuthProvider, useAuth] = createContextHook<AuthContextType>(() => 
       });
       
       console.log('Profile setup complete');
-      // User will be set via onAuthStateChanged
     } catch (error: any) {
       console.error('Signup error:', error);
       setLoading(false);
       
-      // Provide user-friendly error messages
       let errorMessage = 'Signup failed';
       if (error.code === 'auth/email-already-in-use') {
         errorMessage = 'An account with this email already exists';
@@ -165,7 +283,6 @@ export const [AuthProvider, useAuth] = createContextHook<AuthContextType>(() => 
 
   const loginWithOTP = async (phone: string) => {
     try {
-      // Mock OTP sending - replace with Firebase Auth
       console.log('Sending OTP to:', phone);
       await AsyncStorage.setItem('otpPhone', phone);
     } catch (error) {
@@ -175,7 +292,6 @@ export const [AuthProvider, useAuth] = createContextHook<AuthContextType>(() => 
 
   const verifyOTP = async (otp: string) => {
     try {
-      // Mock OTP verification - replace with Firebase Auth
       const phone = await AsyncStorage.getItem('otpPhone');
       if (!phone) throw new Error('No phone number found');
       
@@ -209,6 +325,7 @@ export const [AuthProvider, useAuth] = createContextHook<AuthContextType>(() => 
       if (!user) throw new Error('No user logged in');
       
       console.log('Updating profile for user:', user.uid);
+      console.log('Profile data being saved:', data);
       
       await setDoc(doc(db, 'users', user.uid), {
         ...data,
@@ -216,20 +333,54 @@ export const [AuthProvider, useAuth] = createContextHook<AuthContextType>(() => 
         updatedAt: new Date().toISOString()
       }, { merge: true });
       
+      console.log('✅ Profile marked as complete in Firebase');
+      
       console.log('Profile updated successfully');
       
-      // Reload user profile
       const currentUser = auth.currentUser;
       if (currentUser) {
         await loadUserProfile(currentUser);
+        console.log('🔄 User profile reloaded after update');
       }
     } catch (error: any) {
       console.error('Profile update error:', error);
-      
+      if (
+        error?.code === 'unavailable' ||
+        error?.code === 'network-request-failed' ||
+        (typeof error?.message === 'string' && error.message.toLowerCase().includes('offline'))
+      ) {
+        try {
+          await AsyncStorage.setItem(PENDING_PROFILE_KEY, JSON.stringify(data));
+          console.warn('Profile update queued for retry when online');
+          return;
+        } catch (qErr) {
+          console.warn('Failed to queue profile update:', qErr);
+        }
+      }
       let errorMessage = 'Profile update failed';
-      if (error.code === 'permission-denied') {
+      if (error?.code === 'permission-denied') {
         errorMessage = 'Permission denied. Please try logging in again';
-      } else if (error.code === 'network-request-failed') {
+      } else if (error?.code === 'network-request-failed') {
+        errorMessage = 'Network error. Please check your connection';
+      }
+      throw new Error(errorMessage);
+    }
+  };
+
+  const resetPassword = async (email: string) => {
+    try {
+      await sendPasswordResetEmail(auth, email);
+    } catch (error: any) {
+      console.error('Password reset error:', error);
+      
+      let errorMessage = 'Failed to send password reset email';
+      if (error.code === 'auth/user-not-found') {
+        errorMessage = 'No account found with this email address';
+      } else if (error.code === 'auth/invalid-email') {
+        errorMessage = 'Invalid email address';
+      } else if (error.code === 'auth/too-many-requests') {
+        errorMessage = 'Too many requests. Please try again later';
+      } else if (error.code === 'auth/network-request-failed') {
         errorMessage = 'Network error. Please check your connection';
       }
       
@@ -246,6 +397,7 @@ export const [AuthProvider, useAuth] = createContextHook<AuthContextType>(() => 
     verifyOTP,
     logout,
     updateProfile,
+    resetPassword,
     isFirstTimeUser,
   };
 });

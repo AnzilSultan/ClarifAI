@@ -29,13 +29,43 @@ export default function ReportsScreen() {
 
   const deleteReportMutation = useMutation({
     mutationFn: deleteReport,
-    onSuccess: () => {
+    onMutate: async (reportId: string) => {
+      console.log('🗑️ Optimistically removing report:', reportId);
+      await queryClient.cancelQueries({ queryKey: ['reports'] });
+      await queryClient.cancelQueries({ queryKey: ['recentReports'] });
+
+      const prevReports = queryClient.getQueryData<any[]>(['reports']);
+      const prevRecent = queryClient.getQueryData<any[]>(['recentReports']);
+
+      if (prevReports) {
+        queryClient.setQueryData(['reports'], prevReports.filter(r => r.id !== reportId));
+      }
+      if (prevRecent) {
+        queryClient.setQueryData(['recentReports'], prevRecent.filter(r => r.id !== reportId));
+      }
+
+      return { prevReports, prevRecent };
+    },
+    onError: (error, reportId, context) => {
+      console.error('❌ Delete mutation failed:', error);
+      // Rollback UI to previous state
+      if (context?.prevReports) queryClient.setQueryData(['reports'], context.prevReports);
+      if (context?.prevRecent) queryClient.setQueryData(['recentReports'], context.prevRecent);
+      Alert.alert(
+        'Delete Failed',
+        'Failed to delete the report. Please try again.',
+        [{ text: 'OK', style: 'default' }]
+      );
+    },
+    onSettled: () => {
+      // Ensure server state is synced
       queryClient.invalidateQueries({ queryKey: ['reports'] });
       queryClient.invalidateQueries({ queryKey: ['recentReports'] });
     },
   });
 
   const handleDeleteReport = (reportId: string, reportTitle: string) => {
+    console.log('🗑️ Delete button clicked for report:', reportId, reportTitle);
     Alert.alert(
       'Delete Report',
       `Are you sure you want to delete "${reportTitle}"? This action cannot be undone.`,
@@ -44,13 +74,16 @@ export default function ReportsScreen() {
         { 
           text: 'Delete', 
           style: 'destructive',
-          onPress: () => deleteReportMutation.mutate(reportId)
+          onPress: () => {
+            console.log('🗑️ User confirmed delete, calling mutation...');
+            deleteReportMutation.mutate(reportId);
+          }
         }
       ]
     );
   };
 
-  const filteredReports = reports.filter(report =>
+  const filteredReports = reports.filter((report: any) =>
     report.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
     report.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
     (report.aiAnalysis?.summary && report.aiAnalysis.summary.toLowerCase().includes(searchQuery.toLowerCase()))
@@ -59,12 +92,12 @@ export default function ReportsScreen() {
   const renderReportItem = ({ item }: { item: any }) => (
     <TouchableOpacity
       style={styles.reportCard}
-      onPress={() => router.push(`/chat/${item.id}`)}
+      onPress={() => {
+        console.log(' Navigating to chat for report:', item.id);
+        router.push(`/chat/${item.id}`);
+      }}
     >
       <View style={styles.reportHeader}>
-        {item.imageUri && (
-          <Image source={{ uri: item.imageUri }} style={styles.reportImage} />
-        )}
         <View style={styles.reportInfo}>
           <Text style={styles.reportTitle}>{item.title}</Text>
           <View style={styles.reportMeta}>

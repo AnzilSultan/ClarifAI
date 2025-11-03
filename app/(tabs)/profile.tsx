@@ -21,9 +21,11 @@ import {
   ChevronRight,
   Phone,
   Users,
+  Smartphone,
 } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { deleteAccountPermanently } from '@/services/accountService';
 
 export default function ProfileScreen() {
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
@@ -46,22 +48,74 @@ export default function ProfileScreen() {
     );
   };
 
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      'Delete Account',
+      'This will permanently delete your account and all associated data. This action cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deleteAccountPermanently();
+              Alert.alert('Success', 'Your account has been deleted.');
+            } catch (error: any) {
+              if (error.message === 'REAUTH_REQUIRED') {
+                Alert.alert(
+                  'Re-authentication Required',
+                  'Please sign in again to delete your account.',
+                  [
+                    { text: 'Cancel', style: 'cancel' },
+                    {
+                      text: 'Sign In Again',
+                      onPress: () => {
+                        logout();
+                      },
+                    },
+                  ]
+                );
+              } else {
+                Alert.alert('Error', 'Failed to delete account. Please try again.');
+              }
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const handleLanguageChange = () => {
     const languages = [
-      { code: 'en', name: 'English' },
-      { code: 'ta', name: 'தமிழ்' },
-      { code: 'hi', name: 'हिंदी' },
-      { code: 'ml', name: 'മലയാളം' },
+      { code: 'en', name: 'English', flag: '🇺🇸' },
+      { code: 'ta', name: 'தமிழ்', flag: '🇮🇳' },
+      { code: 'hi', name: 'हिंदी', flag: '🇮🇳' },
+      { code: 'ml', name: 'മലയാളം', flag: '🇮🇳' },
+      { code: 'es', name: 'Español', flag: '🇪🇸' },
+      { code: 'fr', name: 'Français', flag: '🇫🇷' },
+      { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
+      { code: 'pt', name: 'Português', flag: '🇵🇹' },
+      { code: 'it', name: 'Italiano', flag: '🇮🇹' },
+      { code: 'ja', name: '日本語', flag: '🇯🇵' },
+      { code: 'ko', name: '한국어', flag: '🇰🇷' },
+      { code: 'zh', name: '中文', flag: '🇨🇳' },
     ];
 
     Alert.alert(
       t('selectLanguage'),
-      '',
-      languages.map(lang => ({
-        text: lang.name,
-        onPress: () => setLanguage(lang.code),
-        style: language === lang.code ? 'destructive' : 'default'
-      }))
+      'Choose your preferred language',
+      [
+        ...languages.map(lang => ({
+          text: `${lang.flag} ${lang.name}${language === lang.code ? ' ✓' : ''}`,
+          onPress: () => setLanguage(lang.code),
+          style: language === lang.code ? 'destructive' : 'default'
+        })),
+        {
+          text: 'Cancel',
+          style: 'cancel'
+        }
+      ]
     );
   };
 
@@ -90,33 +144,13 @@ export default function ProfileScreen() {
           icon: Bell,
           title: t('notifications'),
           subtitle: t('manageNotifications'),
-          rightComponent: (
-            <Switch
-              value={notificationsEnabled}
-              onValueChange={setNotificationsEnabled}
-              trackColor={{ false: '#D1D5DB', true: '#10B981' }}
-              thumbColor={notificationsEnabled ? '#FFFFFF' : '#F3F4F6'}
-            />
-          ),
+          onPress: () => router.push('/notifications'),
         },
         {
-          icon: Globe,
-          title: t('language'),
-          subtitle: t('currentLanguage'),
-          onPress: handleLanguageChange,
-        },
-        {
-          icon: Settings,
-          title: 'Dark Mode',
-          subtitle: 'Switch to dark theme',
-          rightComponent: (
-            <Switch
-              value={darkModeEnabled}
-              onValueChange={setDarkModeEnabled}
-              trackColor={{ false: '#D1D5DB', true: '#10B981' }}
-              thumbColor={darkModeEnabled ? '#FFFFFF' : '#F3F4F6'}
-            />
-          ),
+          icon: Smartphone,
+          title: 'Gestures',
+          subtitle: 'Configure gesture controls',
+          onPress: () => router.push('/gestures'),
         },
       ],
     },
@@ -127,13 +161,24 @@ export default function ProfileScreen() {
           icon: Phone,
           title: t('contactSupport'),
           subtitle: t('getHelp'),
-          onPress: () => {},
+          onPress: () => router.push('/contact-support'),
         },
         {
           icon: Heart,
           title: t('aboutApp'),
-          subtitle: t('version') + ' 1.0.0',
-          onPress: () => {},
+          subtitle: t('version') + ' 1.1.0',
+          onPress: () => router.push('/about'),
+        },
+      ],
+    },
+    {
+      title: 'Danger Zone',
+      items: [
+        {
+          icon: Shield,
+          title: 'Delete Account',
+          subtitle: 'Permanently delete your account and all data',
+          onPress: () => handleDeleteAccount(),
         },
       ],
     },
@@ -142,16 +187,14 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        {/* Profile Header */}
         <View style={styles.profileHeader}>
           <View style={styles.avatarContainer}>
             <User size={48} color="white" />
           </View>
-          <Text style={styles.userName}>{user?.displayName || t('user')}</Text>
+          <Text style={styles.userName}>{user?.displayName || user?.email?.split('@')[0] || 'User'}</Text>
           <Text style={styles.userEmail}>{user?.email}</Text>
         </View>
 
-        {/* Profile Sections */}
         {profileSections.map((section, sectionIndex) => (
           <View key={sectionIndex} style={styles.section}>
             <Text style={styles.sectionTitle}>{section.title}</Text>
@@ -182,7 +225,6 @@ export default function ProfileScreen() {
           </View>
         ))}
 
-        {/* Emergency Alert */}
         <View style={styles.section}>
           <TouchableOpacity
             style={styles.emergencyButton}
@@ -193,7 +235,6 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Logout */}
         <View style={styles.section}>
           <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
             <LogOut size={20} color="#EF4444" />
@@ -201,11 +242,10 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* App Info */}
         <View style={styles.appInfo}>
           <Text style={styles.appName}>ClarifAI</Text>
           <Text style={styles.appDescription}>{t('yourHealthAssistant')}</Text>
-          <Text style={styles.appVersion}>{t('version')} 1.0.0</Text>
+          <Text style={styles.appVersion}>{t('version')} 1.1.0</Text>
           {darkModeEnabled && (
             <Text style={styles.darkModeNote}>Dark mode coming soon!</Text>
           )}

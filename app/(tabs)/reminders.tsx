@@ -8,53 +8,81 @@ import {
   TouchableOpacity,
   Modal,
   TextInput,
-  Alert,
   Switch,
   ScrollView,
+  Alert,
+  Platform,
 } from 'react-native';
 import { Plus, Clock, Edit, Trash2, Bell, Calendar, ChevronDown, X } from 'lucide-react-native';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useReminders } from '@/contexts/ReminderContext';
+import { useSettings } from '@/contexts/SettingsContext';
 import { Picker } from '@react-native-picker/picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { Platform } from 'react-native';
+import * as Notifications from 'expo-notifications';
 
 export default function RemindersScreen() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingReminder, setEditingReminder] = useState<any>(null);
+  const [reminderType, setReminderType] = useState<'medication' | 'appointment'>('medication');
   const [formData, setFormData] = useState({
+    type: 'medication' as 'medication' | 'appointment',
     medicationName: '',
     dosage: '',
     frequency: 'daily',
     times: [new Date()],
-    notes: '',
     foodTiming: 'with_food',
     duration: '7',
     repeatPattern: 'daily',
+    title: '',
+    appointmentDate: '',
+    appointmentTime: '',
+    notes: '',
   });
   const [selectedTimeIndex, setSelectedTimeIndex] = useState(0);
   const [showTimePicker, setShowTimePicker] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showAppointmentTimePicker, setShowAppointmentTimePicker] = useState(false);
   const { t } = useLanguage();
+  const { notifications } = useSettings();
   const { reminders, addReminder, updateReminder, deleteReminder } = useReminders();
 
   const handleSaveReminder = () => {
-    if (!formData.medicationName || !formData.dosage) {
-      Alert.alert(t('error'), t('fillRequiredFields'));
-      return;
+    if (reminderType === 'medication') {
+      if (!formData.medicationName || !formData.dosage) {
+        Alert.alert(t('error'), 'Please fill in medication name and dosage');
+        return;
+      }
+    } else if (reminderType === 'appointment') {
+      if (!formData.title || !formData.appointmentDate || !formData.appointmentTime) {
+        Alert.alert(t('error'), 'Please fill in appointment title, date, and time');
+        return;
+      }
+    }
+
+    const canSchedule = notifications.pushNotifications && notifications.medicationReminders;
+    if (!canSchedule) {
+      Alert.alert(
+        t('notifications'),
+        'Medication reminders are disabled in Settings. The reminder will be saved but not activated.',
+        [{ text: 'OK', style: 'default' }]
+      );
     }
 
     const reminderData = {
       ...formData,
-      time: formatTime(formData.times[0]), // Keep backward compatibility
-      times: formData.times.map(time => formatTime(time)),
-      isActive: true,
-      nextDose: calculateNextDose(formData.times[0], formData.frequency),
+      type: reminderType,
+      time: formData.type === 'medication' ? formatTime(formData.times[0]) : undefined,
+      times: formData.type === 'medication' ? formData.times.map(time => formatTime(time)) : undefined,
+      isActive: canSchedule,
+      nextDose: formData.type === 'medication' ? calculateNextDose(formData.times[0], formData.frequency) : undefined,
     };
 
     if (editingReminder) {
       updateReminder(editingReminder.id, reminderData);
     } else {
-      addReminder(reminderData);
+      addReminder(reminderData as any);
+      showSampleNotification(reminderData);
     }
 
     resetForm();
@@ -103,17 +131,46 @@ export default function RemindersScreen() {
     }
   };
 
+  const showSampleNotification = async (reminderData: any) => {
+    try {
+      const content = reminderData.type === 'medication' 
+        ? {
+            title: 'Medication Reminder Set! 💊',
+            body: `You'll be reminded to take ${reminderData.medicationName} (${reminderData.dosage})`,
+          }
+        : {
+            title: 'Appointment Reminder Set! 📅',
+            body: `You'll be reminded about: ${reminderData.title}`,
+          };
+
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          ...content,
+          sound: true,
+        },
+        trigger: { seconds: 2 },
+      });
+    } catch (error) {
+      console.log('Sample notification error:', error);
+    }
+  };
+
   const resetForm = () => {
     setFormData({
+      type: 'medication',
       medicationName: '',
       dosage: '',
       frequency: 'daily',
       times: [new Date()],
-      notes: '',
       foodTiming: 'with_food',
       duration: '7',
       repeatPattern: 'daily',
+      title: '',
+      appointmentDate: '',
+      appointmentTime: '',
+      notes: '',
     });
+    setReminderType('medication');
     setEditingReminder(null);
     setShowAddModal(false);
   };
@@ -153,6 +210,14 @@ export default function RemindersScreen() {
   };
 
   const toggleReminderActive = (id: string, isActive: boolean) => {
+    if (isActive && !(notifications.pushNotifications && notifications.medicationReminders)) {
+      Alert.alert(
+        t('notifications'),
+        'Medication reminders are disabled in Settings. Enable notifications in Settings to activate reminders.',
+        [{ text: 'OK', style: 'default' }]
+      );
+      return;
+    }
     updateReminder(id, { isActive });
   };
 
@@ -246,7 +311,6 @@ export default function RemindersScreen() {
         <Plus size={24} color="white" />
       </TouchableOpacity>
 
-      {/* Add/Edit Reminder Modal */}
       <Modal
         visible={showAddModal}
         animationType="slide"
@@ -267,7 +331,27 @@ export default function RemindersScreen() {
 
           <ScrollView style={styles.modalContent}>
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>{t('medicationName')} *</Text>
+              <Text style={styles.inputLabel}>Type</Text>
+              <View style={styles.typeSelector}>
+                <TouchableOpacity
+                  style={[styles.typeButton, reminderType === 'medication' && styles.typeButtonActive]}
+                  onPress={() => setReminderType('medication')}
+                >
+                  <Text style={[styles.typeButtonText, reminderType === 'medication' && styles.typeButtonTextActive]}>Medication</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.typeButton, reminderType === 'appointment' && styles.typeButtonActive]}
+                  onPress={() => setReminderType('appointment')}
+                >
+                  <Text style={[styles.typeButtonText, reminderType === 'appointment' && styles.typeButtonTextActive]}>Appointment</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {reminderType === 'medication' && (
+              <>
+                <View style={styles.inputGroup}>
+                  <Text style={styles.inputLabel}>{t('medicationName')} *</Text>
               <TextInput
                 style={styles.input}
                 value={formData.medicationName}
@@ -319,15 +403,13 @@ export default function RemindersScreen() {
                   )}
                 </View>
               ))}
-            </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Food Timing</Text>
               <View style={styles.pickerContainer}>
                 <Picker
                   selectedValue={formData.foodTiming}
                   onValueChange={(value) => setFormData(prev => ({ ...prev, foodTiming: value }))}
-                  style={styles.picker}
+                  style={[styles.picker, { color: '#1F2937' }]}
+                  itemStyle={[styles.pickerItem, { color: '#1F2937' }]}
+                  dropdownIconColor="#1F2937"
                 >
                   <Picker.Item label="With Food" value="with_food" />
                   <Picker.Item label="Before Food" value="before_food" />
@@ -339,23 +421,26 @@ export default function RemindersScreen() {
             </View>
             
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Duration (days)</Text>
+              <Text style={[styles.inputLabel, { color: '#1F2937' }]}>Duration (days)</Text>
               <TextInput
                 style={styles.input}
                 value={formData.duration}
                 onChangeText={(text) => setFormData(prev => ({ ...prev, duration: text }))}
                 placeholder="7"
+                placeholderTextColor="#6B7280"
                 keyboardType="numeric"
               />
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Repeat Pattern</Text>
+              <Text style={[styles.inputLabel, { color: '#1F2937' }]}>Repeat Pattern</Text>
               <View style={styles.pickerContainer}>
                 <Picker
                   selectedValue={formData.repeatPattern}
                   onValueChange={(value) => setFormData(prev => ({ ...prev, repeatPattern: value }))}
-                  style={styles.picker}
+                  style={[styles.picker, { color: '#1F2937' }]}
+                  itemStyle={[styles.pickerItem, { color: '#1F2937' }]}
+                  dropdownIconColor="#1F2937"
                 >
                   <Picker.Item label="Daily" value="daily" />
                   <Picker.Item label="Twice Daily" value="twice_daily" />
@@ -367,12 +452,71 @@ export default function RemindersScreen() {
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>{t('notes')}</Text>
+              <Text style={[styles.inputLabel, { color: '#1F2937' }]}>{t('notes')}</Text>
               <TextInput
                 style={[styles.input, styles.textArea]}
                 value={formData.notes}
                 onChangeText={(text) => setFormData(prev => ({ ...prev, notes: text }))}
                 placeholder="Additional instructions or notes"
+                placeholderTextColor="#6B7280"
+                multiline
+                numberOfLines={3}
+              />
+                </View>
+              </>
+            )}
+
+            {reminderType === 'appointment' && (
+              <>
+                <View style={styles.inputGroup}>
+                  <Text style={styles.inputLabel}>Appointment Title *</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={formData.title}
+                    onChangeText={(text) => setFormData(prev => ({ ...prev, title: text }))}
+                    placeholder="Doctor visit, checkup, etc."
+                    placeholderTextColor="#6B7280"
+                  />
+                </View>
+
+                <View style={styles.inputGroup}>
+                  <Text style={styles.inputLabel}>Date *</Text>
+                  <TouchableOpacity
+                    style={styles.dateTimeButton}
+                    onPress={() => setShowDatePicker(true)}
+                  >
+                    <Calendar size={20} color="#6B7280" />
+                    <Text style={styles.dateTimeButtonText}>
+                      {formData.appointmentDate || 'Select Date'}
+                    </Text>
+                    <ChevronDown size={20} color="#6B7280" />
+                  </TouchableOpacity>
+                </View>
+
+                <View style={styles.inputGroup}>
+                  <Text style={styles.inputLabel}>Time *</Text>
+                  <TouchableOpacity
+                    style={styles.dateTimeButton}
+                    onPress={() => setShowAppointmentTimePicker(true)}
+                  >
+                    <Clock size={20} color="#6B7280" />
+                    <Text style={styles.dateTimeButtonText}>
+                      {formData.appointmentTime || 'Select Time'}
+                    </Text>
+                    <ChevronDown size={20} color="#6B7280" />
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
+            
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: '#1F2937' }]}>{t('notes')}</Text>
+              <TextInput
+                style={[styles.input, styles.textArea]}
+                value={formData.notes}
+                onChangeText={(text) => setFormData(prev => ({ ...prev, notes: text }))}
+                placeholder="Additional instructions or notes"
+                placeholderTextColor="#6B7280"
                 multiline
                 numberOfLines={3}
               />
@@ -385,6 +529,42 @@ export default function RemindersScreen() {
                 is24Hour={false}
                 display="default"
                 onChange={onTimeChange}
+              />
+            )}
+            
+            {showDatePicker && (
+              <DateTimePicker
+                value={formData.appointmentDate ? new Date(formData.appointmentDate) : new Date()}
+                mode="date"
+                display="default"
+                onChange={(event, selectedDate) => {
+                  setShowDatePicker(Platform.OS === 'ios');
+                  if (selectedDate) {
+                    setFormData(prev => ({
+                      ...prev,
+                      appointmentDate: selectedDate.toISOString().split('T')[0]
+                    }));
+                  }
+                }}
+              />
+            )}
+            
+            {showAppointmentTimePicker && (
+              <DateTimePicker
+                value={formData.appointmentTime ? new Date(`2000-01-01T${formData.appointmentTime}`) : new Date()}
+                mode="time"
+                is24Hour={false}
+                display="default"
+                onChange={(event, selectedTime) => {
+                  setShowAppointmentTimePicker(Platform.OS === 'ios');
+                  if (selectedTime) {
+                    const timeString = selectedTime.toTimeString().split(' ')[0].substring(0, 5);
+                    setFormData(prev => ({
+                      ...prev,
+                      appointmentTime: timeString
+                    }));
+                  }
+                }}
               />
             )}
           </ScrollView>
@@ -600,21 +780,17 @@ const styles = StyleSheet.create({
   },
   pickerContainer: {
     backgroundColor: 'white',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
     overflow: 'hidden',
   },
   picker: {
     height: 50,
     paddingHorizontal: 16,
   },
-  timesHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
+  pickerItem: {
+    fontSize: 16,
+    color: '#1F2937',
   },
+
   addTimeButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -639,5 +815,52 @@ const styles = StyleSheet.create({
     padding: 8,
     backgroundColor: '#FEF2F2',
     borderRadius: 8,
+  },
+  typeSelector: {
+    flexDirection: 'row',
+    backgroundColor: '#F3F4F6',
+    borderRadius: 12,
+    padding: 4,
+  },
+  typeButton: {
+    flex: 1,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  typeButtonActive: {
+    backgroundColor: '#2563EB',
+  },
+  typeButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#6B7280',
+  },
+  typeButtonTextActive: {
+    color: 'white',
+  },
+  dateTimeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'white',
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    gap: 8,
+    minHeight: 48,
+  },
+  dateTimeButtonText: {
+    flex: 1,
+    fontSize: 16,
+    color: '#1F2937',
+  },
+  timesHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
   },
 });

@@ -101,8 +101,8 @@ export default function OTPScreen() {
             </Text>
             <Text style={styles.subtitle}>
               {step === 'phone' 
-                ? t('otpWillBeSent') 
-                : t('otpSentTo', { phone })
+                ? 'An OTP will be sent to this number'
+                : `OTP sent to ${phone}.`
               }
             </Text>
           </View>

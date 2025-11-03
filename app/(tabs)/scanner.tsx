@@ -15,6 +15,49 @@ import { Camera, Image, FileText, Mic, Volume2 } from 'lucide-react-native';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { processDocument } from '@/services/ocrService';
 
+// Simple heuristics to validate extracted text and medical relevance
+const MIN_TEXT_LENGTH = 40;
+const MEDICAL_KEYWORDS = [
+  'report','laboratory','lab','result','results','test','tests','diagnosis','diagnoses',
+  'prescription','rx','medication','medicine','dose','dosage','tablet','capsule','mg','ml',
+  'patient','doctor','dr.','hospital','clinic','department','pathology','radiology','x-ray',
+  'mri','ct','ultrasound','scan','glucose','cholesterol','hdl','ldl','triglycerides','hemoglobin',
+  'blood','pressure','mmhg','bpm','bmi','temperature','fever','antigen','antibody','ns1','hiv','hbsag'
+];
+
+function scoreMedicalRelevance(text: string): number {
+  const lower = text.toLowerCase();
+  let score = 0;
+  for (const kw of MEDICAL_KEYWORDS) {
+    if (lower.includes(kw)) score++;
+  }
+  // Units and typical patterns
+  const unitPatterns = /(mg\/dl|mmol\/l|mmhg|g\/dl|iu\/l|mcg|µg|bpm|cm|mm)/i;
+  if (unitPatterns.test(text)) score += 2;
+  // Presence of many digits often appears in reports
+  const digitCount = (text.match(/\d/g) || []).length;
+  if (digitCount > 20) score += 1;
+  return score;
+}
+
+function hasEnoughText(text: string): boolean {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  return clean.length >= MIN_TEXT_LENGTH;
+}
+
+function isLikelyMedical(text: string): boolean {
+  return scoreMedicalRelevance(text) >= 3; // heuristic threshold
+}
+
+function confirmProceed(title: string, message: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    Alert.alert(title, message, [
+      { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
+      { text: 'Continue', style: 'default', onPress: () => resolve(true) },
+    ]);
+  });
+}
+
 const generateAISummary = async (text: string): Promise<string> => {
   try {
     const response = await fetch('https://toolkit.rork.com/text/llm/', {
@@ -85,9 +128,18 @@ export default function ScannerScreen() {
   const saveReportMutation = useMutation({
     mutationFn: saveReport,
     onSuccess: (report) => {
+      console.log('✅ Report saved successfully, navigating to chat:', report.id);
       queryClient.invalidateQueries({ queryKey: ['reports'] });
       queryClient.invalidateQueries({ queryKey: ['recentReports'] });
       router.push(`/chat/${report.id}`);
+    },
+    onError: (error) => {
+      console.error('❌ Failed to save report:', error);
+      Alert.alert(
+        'Save Failed',
+        'Failed to save the document. Please try again.',
+        [{ text: 'OK', style: 'default' }]
+      );
     },
   });
 
@@ -103,13 +155,15 @@ export default function ScannerScreen() {
         }
         
         result = await ImagePicker.launchCameraAsync({
-          mediaTypes: ImagePicker.MediaTypeOptions.Images,
+          // New API with fallback to avoid deprecation warning
+          mediaTypes: (ImagePicker as any).MediaType?.Images ?? ImagePicker.MediaTypeOptions.Images,
           allowsEditing: true,
           quality: 0.9,
         });
       } else {
         result = await ImagePicker.launchImageLibraryAsync({
-          mediaTypes: ImagePicker.MediaTypeOptions.Images,
+          // New API with fallback to avoid deprecation warning
+          mediaTypes: (ImagePicker as any).MediaType?.Images ?? ImagePicker.MediaTypeOptions.Images,
           allowsEditing: true,
           quality: 0.9,
         });
@@ -133,12 +187,35 @@ export default function ScannerScreen() {
       setExtractedText(text);
       
       if (text.trim()) {
+        // Validate extracted text sufficiency
+        if (!hasEnoughText(text)) {
+          setProcessing(false);
+          const tryAgain = await confirmProceed(
+            'Low Text Detected',
+            'We detected very little text in this image. This may not be a readable document. Do you want to continue anyway?'
+          );
+          if (!tryAgain) return;
+          setProcessing(true);
+        }
+
+        // Validate medical relevance
+        if (!isLikelyMedical(text)) {
+          setProcessing(false);
+          const proceed = await confirmProceed(
+            'Not a Medical Document',
+            'This image does not appear to be a medical document. Do you want to continue saving it anyway?'
+          );
+          if (!proceed) return;
+          setProcessing(true);
+        }
+
         // Generate AI summary automatically
         const summary = await generateAISummary(text);
         
         // Auto-generate title from content
         const title = await generateTitle(text);
         
+        console.log('💾 Attempting to save report...');
         const report = await saveReportMutation.mutateAsync({
           title: title || t('scannedDocument'),
           content: text,
@@ -150,6 +227,7 @@ export default function ScannerScreen() {
             recommendations: []
           }
         });
+        console.log('✅ Report saved, should navigate to chat:', report.id);
       } else {
         Alert.alert(
           'No Text Detected', 

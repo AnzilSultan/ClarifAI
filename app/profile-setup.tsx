@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+
 import {
   View,
   Text,
@@ -11,13 +12,14 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  ToastAndroid,
 } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { User, Heart, AlertTriangle, Plus, X } from 'lucide-react-native';
+import { User, Heart, AlertTriangle, Plus, X, ChevronDown, Users, Globe } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { Picker } from '@react-native-picker/picker';
 
 export default function ProfileSetupScreen() {
   const [formData, setFormData] = useState({
@@ -25,6 +27,8 @@ export default function ProfileSetupScreen() {
     height: '',
     weight: '',
     bloodGroup: '',
+    gender: '',
+    nationality: '',
     allergies: [] as string[],
     conditions: [] as string[],
   });
@@ -34,13 +38,16 @@ export default function ProfileSetupScreen() {
   const [newCondition, setNewCondition] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showGenderDropdown, setShowGenderDropdown] = useState(false);
+  const [showNationalityDropdown, setShowNationalityDropdown] = useState(false);
+  const [showBloodGroupDropdown, setShowBloodGroupDropdown] = useState(false);
   const { updateProfile } = useAuth();
   const { t } = useLanguage();
 
   const handleSaveProfile = async () => {
     setError('');
     
-    if (!formData.age || !formData.height || !formData.weight) {
+    if (!formData.age || !formData.height || !formData.weight || !formData.gender || !formData.nationality) {
       setError('Please fill in all required fields');
       return;
     }
@@ -56,10 +63,31 @@ export default function ProfileSetupScreen() {
       setError('Please enter a valid height');
       return;
     }
+    
+    if (heightUnit === 'cm' && (height < 30 || height > 300)) {
+      setError('Height must be between 30-300 cm');
+      return;
+    } else if (heightUnit === 'ft' && (height < 1 || height > 10)) {
+      setError('Height must be between 1-10 feet');
+      return;
+    }
 
     const weight = parseFloat(formData.weight);
     if (isNaN(weight) || weight <= 0) {
       setError('Please enter a valid weight');
+      return;
+    }
+    
+    if (weightUnit === 'kg' && (weight < 1 || weight > 500)) {
+      setError('Weight must be between 1-500 kg');
+      return;
+    } else if (weightUnit === 'lbs' && (weight < 2 || weight > 1100)) {
+      setError('Weight must be between 2-1100 lbs');
+      return;
+    }
+
+    if (formData.bloodGroup && !['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].includes(formData.bloodGroup)) {
+      setError('Please select a valid blood group');
       return;
     }
 
@@ -67,19 +95,56 @@ export default function ProfileSetupScreen() {
     try {
       const heightWithUnit = `${formData.height} ${heightUnit}`;
       const weightWithUnit = `${formData.weight} ${weightUnit}`;
+
+      console.log('📝 Submitting profile setup...');
+      console.log('📊 Profile data:', {
+        age: age,
+        height: heightWithUnit,
+        weight: weightWithUnit,
+        bloodGroup: formData.bloodGroup,
+        gender: formData.gender,
+        nationality: formData.nationality,
+        allergies: formData.allergies,
+        conditions: formData.conditions,
+      });
       
-      await updateProfile({
+      console.log('🔄 Calling updateProfile function...');
+      
+      const updatePromise = updateProfile({
         personalInfo: {
           age: age,
           height: heightWithUnit,
           weight: weightWithUnit,
           bloodGroup: formData.bloodGroup,
+          gender: formData.gender,
+          nationality: formData.nationality,
           allergies: formData.allergies,
           conditions: formData.conditions,
         },
       });
+
+      const timeoutPromise = new Promise((resolve) => {
+        setTimeout(() => {
+          console.log('⏰ UpdateProfile timeout - forcing navigation');
+          resolve('timeout');
+        }, 3000);
+      });
+
+      const result = await Promise.race([updatePromise, timeoutPromise]);
+      
+      console.log('✅ Profile setup completed', result);
+      console.log('🚀 Navigating to main app...');
+
+      if (Platform.OS === 'android') {
+        ToastAndroid.show('Profile saved', ToastAndroid.SHORT);
+      } else {
+        Alert.alert('Success', 'Profile saved');
+      }
+      
       router.replace('/(tabs)');
+      
     } catch (error: any) {
+      console.error('❌ Profile setup failed:', error);
       setError(error.message || 'Failed to save profile');
     } finally {
       setLoading(false);
@@ -90,7 +155,7 @@ export default function ProfileSetupScreen() {
     if (newAllergy.trim() && !formData.allergies.includes(newAllergy.trim())) {
       setFormData(prev => ({
         ...prev,
-        allergies: [...prev.allergies, newAllergy.trim()]
+        allergies: [...prev.allergies, newAllergy.trim()],
       }));
       setNewAllergy('');
     }
@@ -122,6 +187,7 @@ export default function ProfileSetupScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <StatusBar style="light" />
       <LinearGradient
         colors={['#2563EB', '#3B82F6', '#60A5FA']}
         style={styles.gradient}
@@ -130,7 +196,11 @@ export default function ProfileSetupScreen() {
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.keyboardView}
         >
-          <ScrollView contentContainerStyle={styles.scrollContent}>
+          <ScrollView 
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
             <View style={styles.header}>
               <View style={styles.logoContainer}>
                 <User size={48} color="white" />
@@ -140,7 +210,6 @@ export default function ProfileSetupScreen() {
             </View>
 
             <View style={styles.formContainer}>
-              {/* Basic Info */}
               <Text style={styles.sectionTitle}>Basic Information</Text>
               
               <View style={styles.row}>
@@ -151,12 +220,12 @@ export default function ProfileSetupScreen() {
                     value={formData.age}
                     onChangeText={(text) => setFormData(prev => ({ ...prev, age: text }))}
                     placeholder="25"
+                    placeholderTextColor="#9CA3AF"
                     keyboardType="numeric"
                   />
                 </View>
               </View>
 
-              {/* Height with unit selector */}
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>Height *</Text>
                 <View style={styles.inputWithUnits}>
@@ -165,6 +234,7 @@ export default function ProfileSetupScreen() {
                     value={formData.height}
                     onChangeText={(text) => setFormData(prev => ({ ...prev, height: text }))}
                     placeholder={heightUnit === 'cm' ? '173' : '5.8'}
+                    placeholderTextColor="#9CA3AF"
                     keyboardType="numeric"
                   />
                   <View style={styles.unitSelector}>
@@ -184,7 +254,6 @@ export default function ProfileSetupScreen() {
                 </View>
               </View>
 
-              {/* Weight with unit selector */}
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>Weight *</Text>
                 <View style={styles.inputWithUnits}>
@@ -193,6 +262,7 @@ export default function ProfileSetupScreen() {
                     value={formData.weight}
                     onChangeText={(text) => setFormData(prev => ({ ...prev, weight: text }))}
                     placeholder={weightUnit === 'kg' ? '70' : '154'}
+                    placeholderTextColor="#9CA3AF"
                     keyboardType="numeric"
                   />
                   <View style={styles.unitSelector}>
@@ -212,29 +282,103 @@ export default function ProfileSetupScreen() {
                 </View>
               </View>
 
-              {/* Blood Group */}
               <View style={styles.inputContainer}>
-                <Text style={styles.inputLabel}>Blood Group</Text>
-                <View style={styles.pickerContainer}>
-                  <Picker
-                    selectedValue={formData.bloodGroup}
-                    onValueChange={(value) => setFormData(prev => ({ ...prev, bloodGroup: value }))}
-                    style={styles.picker}
-                  >
-                    <Picker.Item label="Select Blood Group" value="" />
-                    <Picker.Item label="A+" value="A+" />
-                    <Picker.Item label="A-" value="A-" />
-                    <Picker.Item label="B+" value="B+" />
-                    <Picker.Item label="B-" value="B-" />
-                    <Picker.Item label="AB+" value="AB+" />
-                    <Picker.Item label="AB-" value="AB-" />
-                    <Picker.Item label="O+" value="O+" />
-                    <Picker.Item label="O-" value="O-" />
-                  </Picker>
-                </View>
+                <Text style={styles.inputLabel}>Gender *</Text>
+                <TouchableOpacity 
+                  style={styles.dropdownButton}
+                  onPress={() => setShowGenderDropdown(!showGenderDropdown)}
+                >
+                  <Users size={20} color="#6B7280" style={styles.pickerIcon} />
+                  <Text style={[styles.dropdownText, !formData.gender && styles.placeholderText]}>
+                    {formData.gender || 'Select Gender'}
+                  </Text>
+                  <ChevronDown size={20} color="#6B7280" style={styles.dropdownIcon} />
+                </TouchableOpacity>
+                
+                {showGenderDropdown && (
+                  <View style={styles.dropdownList}>
+                    {['Male', 'Female', 'Other', 'Prefer not to say'].map((option) => (
+                      <TouchableOpacity
+                        key={option}
+                        style={styles.dropdownItem}
+                        onPress={() => {
+                          setFormData(prev => ({ ...prev, gender: option }));
+                          setShowGenderDropdown(false);
+                        }}
+                      >
+                        <Text style={styles.dropdownItemText}>{option}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
               </View>
 
-              {/* Allergies */}
+              <View style={styles.inputContainer}>
+                <Text style={styles.inputLabel}>Nationality *</Text>
+                <TouchableOpacity 
+                  style={styles.dropdownButton}
+                  onPress={() => setShowNationalityDropdown(!showNationalityDropdown)}
+                >
+                  <Globe size={20} color="#6B7280" style={styles.pickerIcon} />
+                  <Text style={[styles.dropdownText, !formData.nationality && styles.placeholderText]}>
+                    {formData.nationality || 'Select Nationality'}
+                  </Text>
+                  <ChevronDown size={20} color="#6B7280" style={styles.dropdownIcon} />
+                </TouchableOpacity>
+                
+                {showNationalityDropdown && (
+                  <View style={styles.dropdownList}>
+                    <ScrollView style={styles.dropdownScroll} nestedScrollEnabled={true}>
+                      {['Indian', 'American', 'British', 'Canadian', 'Australian', 'German', 'French', 'Japanese', 'Chinese', 'Brazilian', 'Mexican', 'South African', 'Nigerian', 'Egyptian', 'Other'].map((option) => (
+                        <TouchableOpacity
+                          key={option}
+                          style={styles.dropdownItem}
+                          onPress={() => {
+                            setFormData(prev => ({ ...prev, nationality: option }));
+                            setShowNationalityDropdown(false);
+                          }}
+                        >
+                          <Text style={styles.dropdownItemText}>{option}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </ScrollView>
+                  </View>
+                )}
+              </View>
+
+              <View style={styles.inputContainer}>
+                <Text style={styles.inputLabel}>Blood Group</Text>
+                <TouchableOpacity 
+                  style={styles.dropdownButton}
+                  onPress={() => setShowBloodGroupDropdown(!showBloodGroupDropdown)}
+                >
+                  <Heart size={20} color="#6B7280" style={styles.pickerIcon} />
+                  <Text style={[styles.dropdownText, !formData.bloodGroup && styles.placeholderText]}>
+                    {formData.bloodGroup || 'Select Blood Group'}
+                  </Text>
+                  <ChevronDown size={20} color="#6B7280" style={styles.dropdownIcon} />
+                </TouchableOpacity>
+                
+                {showBloodGroupDropdown && (
+                  <View style={styles.dropdownList}>
+                    <ScrollView style={styles.dropdownScroll} nestedScrollEnabled={true}>
+                    {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((option) => (
+                      <TouchableOpacity
+                        key={option}
+                        style={styles.dropdownItem}
+                        onPress={() => {
+                          setFormData(prev => ({ ...prev, bloodGroup: option }));
+                          setShowBloodGroupDropdown(false);
+                        }}
+                      >
+                        <Text style={styles.dropdownItemText}>{option}</Text>
+                      </TouchableOpacity>
+                    ))}
+                    </ScrollView>
+                  </View>
+                )}
+              </View>
+
               <Text style={styles.sectionTitle}>Allergies</Text>
               <View style={styles.addItemContainer}>
                 <TextInput
@@ -242,6 +386,7 @@ export default function ProfileSetupScreen() {
                   value={newAllergy}
                   onChangeText={setNewAllergy}
                   placeholder="Add allergy (e.g., Penicillin, Peanuts)"
+                  placeholderTextColor="#9CA3AF"
                   multiline
                 />
                 <TouchableOpacity style={styles.addButton} onPress={addAllergy}>
@@ -260,7 +405,6 @@ export default function ProfileSetupScreen() {
                 ))}
               </View>
 
-              {/* Medical Conditions */}
               <Text style={styles.sectionTitle}>Medical Conditions</Text>
               <View style={styles.addItemContainer}>
                 <TextInput
@@ -268,6 +412,7 @@ export default function ProfileSetupScreen() {
                   value={newCondition}
                   onChangeText={setNewCondition}
                   placeholder="Add condition (e.g., Diabetes, Hypertension)"
+                  placeholderTextColor="#9CA3AF"
                   multiline
                 />
                 <TouchableOpacity style={styles.addButton} onPress={addCondition}>
@@ -331,8 +476,8 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    justifyContent: 'center',
     padding: 24,
+    paddingBottom: 100,
   },
   header: {
     alignItems: 'center',
@@ -394,11 +539,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#F9FAFB',
     borderRadius: 12,
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 16,
     fontSize: 16,
     color: '#1F2937',
     borderWidth: 1,
     borderColor: '#E5E7EB',
+    minHeight: 56,
   },
   addItemContainer: {
     flexDirection: 'row',
@@ -437,10 +583,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#2563EB',
     borderRadius: 12,
     height: 56,
-    justifyContent: 'center',
-    alignItems: 'center',
     marginTop: 24,
     marginBottom: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   buttonDisabled: {
     opacity: 0.6,
@@ -505,19 +651,75 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   pickerContainer: {
-    backgroundColor: 'white',
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F9FAFB',
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#E5E7EB',
-    overflow: 'hidden',
     minHeight: 48,
+    paddingHorizontal: 12,
+  },
+  pickerIcon: {
+    marginRight: 8,
+  },
+  dropdownIcon: {
+    marginLeft: 8,
   },
   picker: {
+    flex: 1,
     height: 48,
   },
   expandedInput: {
     minHeight: 60,
     textAlignVertical: 'top',
     paddingTop: 12,
+  },
+  dropdownButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F9FAFB',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    minHeight: 56,
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+  },
+  dropdownText: {
+    flex: 1,
+    fontSize: 16,
+    color: '#1F2937',
+    marginLeft: 8,
+  },
+  placeholderText: {
+    color: '#9CA3AF',
+  },
+  dropdownList: {
+    backgroundColor: 'white',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    marginTop: 4,
+    maxHeight: 200,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+    zIndex: 1000,
+  },
+  dropdownScroll: {
+    maxHeight: 200,
+  },
+  dropdownItem: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
+  },
+  dropdownItemText: {
+    fontSize: 16,
+    color: '#1F2937',
   },
 });

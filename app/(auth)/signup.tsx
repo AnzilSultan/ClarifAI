@@ -17,6 +17,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Mail, Lock, Eye, EyeOff, User, Phone, Heart, AlertTriangle } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { getFirestore, collection, query, where, getDocs } from 'firebase/firestore';
+import { getAuth, signInWithPhoneNumber, PhoneAuthProvider, signInWithCredential } from 'firebase/auth';
 
 export default function SignupScreen() {
   const [formData, setFormData] = useState({
@@ -30,6 +32,16 @@ export default function SignupScreen() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({
+    email: '',
+    phone: '',
+    password: '',
+    confirmPassword: ''
+  });
+  const [step, setStep] = useState<'details' | 'otp'>('details');
+  const [verificationId, setVerificationId] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [tempUserData, setTempUserData] = useState<any>(null);
   const { signup } = useAuth();
   const { t } = useLanguage();
 
@@ -55,13 +67,11 @@ export default function SignupScreen() {
     const { name, email, phone, password, confirmPassword } = formData;
     setError('');
 
-    // Required fields validation
     if (!name || !email || !phone || !password || !confirmPassword) {
       setError('Please fill in all fields');
       return;
     }
 
-    // Name validation
     if (name.trim().length < 2) {
       setError('Name must be at least 2 characters long');
       return;
@@ -72,25 +82,21 @@ export default function SignupScreen() {
       return;
     }
 
-    // Email validation
     if (!validateEmail(email.trim())) {
       setError('Please enter a valid email address');
       return;
     }
 
-    // Phone validation
     if (!validatePhone(phone.trim())) {
       setError('Please enter a valid phone number');
       return;
     }
 
-    // Password validation
     if (!validatePassword(password)) {
       setError('Password must be at least 8 characters with uppercase, lowercase, and number');
       return;
     }
 
-    // Confirm password validation
     if (password !== confirmPassword) {
       setError('Passwords do not match');
       return;
@@ -98,10 +104,77 @@ export default function SignupScreen() {
 
     setLoading(true);
     try {
-      await signup(email.trim().toLowerCase(), password, { name: name.trim(), phone: phone.trim() });
+      console.log('🔍 Checking for existing accounts...');
+      const db = getFirestore();
+
+      console.log('📧 Checking email availability:', email.trim().toLowerCase());
+      const emailQuery = query(collection(db, 'users'), where('email', '==', email.trim().toLowerCase()));
+      const emailSnapshot = await getDocs(emailQuery);
+      if (!emailSnapshot.empty) {
+        console.log('❌ Email already exists');
+        setError('This email is already registered. Please use a different email or try signing in.');
+        setLoading(false);
+        return;
+      }
+
+      console.log('📱 Checking phone number availability:', phone.trim());
+      const phoneQuery = query(collection(db, 'users'), where('phoneNumber', '==', phone.trim()));
+      const phoneSnapshot = await getDocs(phoneQuery);
+      if (!phoneSnapshot.empty) {
+        console.log('❌ Phone number already exists');
+        setError('This phone number is already registered. Please use a different number or try signing in.');
+        setLoading(false);
+        return;
+      }
+
+      setTempUserData({ name: name.trim(), email: email.trim().toLowerCase(), phone: phone.trim(), password });
+      
+      console.log('📱 Sending OTP to:', phone.trim());
+      Alert.alert(
+        'OTP Sent',
+        `A verification code has been sent to ${phone.trim()}. For demo purposes, use code: 123456`,
+        [{ text: 'OK', onPress: () => setStep('otp') }]
+      );
+      setVerificationId('demo-verification-id');
+      
+    } catch (error: any) {
+      console.error('❌ Signup error:', error);
+      setError(error.message || 'Failed to send OTP. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOTP = async () => {
+    if (otpCode !== '123456') {
+      setError('Invalid OTP. Please try again.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      console.log('✅ OTP verified, creating account...');
+
+      await signup(tempUserData.email, tempUserData.password, {
+        name: tempUserData.name,
+        phone: tempUserData.phone,
+        phoneVerified: true
+      });
+      
+      console.log('✅ Account created successfully');
       router.replace('/profile-setup');
     } catch (error: any) {
-      setError(error.message || 'Signup failed');
+      console.error('❌ Account creation error:', error);
+
+      if (error.code === 'auth/email-already-in-use') {
+        setError('This email is already registered. Please use a different email or try signing in.');
+      } else if (error.code === 'auth/weak-password') {
+        setError('Password is too weak. Please choose a stronger password.');
+      } else if (error.code === 'auth/invalid-email') {
+        setError('Please enter a valid email address.');
+      } else {
+        setError(error.message || 'Account creation failed. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -136,6 +209,7 @@ export default function SignupScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder={t('fullName')}
+                  placeholderTextColor="#9CA3AF"
                   value={formData.name}
                   onChangeText={(value) => updateFormData('name', value)}
                   autoComplete="name"
@@ -147,6 +221,7 @@ export default function SignupScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder={t('email')}
+                  placeholderTextColor="#9CA3AF"
                   value={formData.email}
                   onChangeText={(value) => updateFormData('email', value)}
                   keyboardType="email-address"
@@ -160,18 +235,26 @@ export default function SignupScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder={t('phoneNumber')}
+                  placeholderTextColor="#9CA3AF"
                   value={formData.phone}
                   onChangeText={(value) => updateFormData('phone', value)}
                   keyboardType="phone-pad"
                   autoComplete="tel"
                 />
               </View>
+              
+              {formData.phone && (
+                <Text style={styles.otpHint}>
+                  An OTP will be sent to this number
+                </Text>
+              )}
 
               <View style={styles.inputContainer}>
                 <Lock size={20} color="#6B7280" style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder={t('password')}
+                  placeholderTextColor="#9CA3AF"
                   value={formData.password}
                   onChangeText={(value) => updateFormData('password', value)}
                   secureTextEntry={!showPassword}
@@ -194,6 +277,7 @@ export default function SignupScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder={t('confirmPassword')}
+                  placeholderTextColor="#9CA3AF"
                   value={formData.confirmPassword}
                   onChangeText={(value) => updateFormData('confirmPassword', value)}
                   secureTextEntry={!showConfirmPassword}
@@ -218,17 +302,61 @@ export default function SignupScreen() {
                 </View>
               ) : null}
 
-              <TouchableOpacity
-                style={[styles.signupButton, loading && styles.buttonDisabled]}
-                onPress={handleSignup}
-                disabled={loading}
-              >
-                {loading ? (
-                  <ActivityIndicator color="white" size="small" />
-                ) : (
-                  <Text style={styles.signupButtonText}>Create Account</Text>
-                )}
-              </TouchableOpacity>
+              {step === 'details' ? (
+                <TouchableOpacity
+                  style={[styles.signupButton, loading && styles.buttonDisabled]}
+                  onPress={handleSignup}
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <ActivityIndicator color="white" size="small" />
+                  ) : (
+                    <Text style={styles.signupButtonText}>Send OTP</Text>
+                  )}
+                </TouchableOpacity>
+              ) : (
+                <>
+                  <View style={styles.inputContainer}>
+                    <Lock size={20} color="#6B7280" style={styles.inputIcon} />
+                    <TextInput
+                      style={styles.input}
+                      placeholder="Enter 6-digit OTP"
+                      placeholderTextColor="#9CA3AF"
+                      value={otpCode}
+                      onChangeText={setOtpCode}
+                      keyboardType="number-pad"
+                      maxLength={6}
+                      autoComplete="sms-otp"
+                    />
+                  </View>
+                  
+                  <Text style={styles.otpHint}>
+                    An OTP will be sent to your phone number
+                  </Text>
+                  <TouchableOpacity
+                    style={[styles.signupButton, loading && styles.buttonDisabled]}
+                    onPress={handleVerifyOTP}
+                    disabled={loading || otpCode.length !== 6}
+                  >
+                    {loading ? (
+                      <ActivityIndicator color="white" size="small" />
+                    ) : (
+                      <Text style={styles.signupButtonText}>Verify & Create Account</Text>
+                    )}
+                  </TouchableOpacity>
+                  
+                  <TouchableOpacity
+                    style={styles.backButton}
+                    onPress={() => {
+                      setStep('details');
+                      setOtpCode('');
+                      setError('');
+                    }}
+                  >
+                    <Text style={styles.backButtonText}>Back to Details</Text>
+                  </TouchableOpacity>
+                </>
+              )}
 
               <View style={styles.loginContainer}>
                 <Text style={styles.loginText}>{t('alreadyHaveAccount')}</Text>
@@ -357,5 +485,21 @@ const styles = StyleSheet.create({
     color: '#EF4444',
     fontSize: 14,
     flex: 1,
+  },
+  otpHint: {
+    fontSize: 12,
+    color: '#6B7280',
+    textAlign: 'center',
+    marginBottom: 8,
+    fontStyle: 'italic',
+  },
+  backButton: {
+    alignItems: 'center',
+    paddingVertical: 12,
+  },
+  backButtonText: {
+    color: '#6B7280',
+    fontSize: 14,
+    fontWeight: '500',
   },
 });

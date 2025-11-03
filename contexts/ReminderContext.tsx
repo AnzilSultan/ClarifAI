@@ -3,13 +3,18 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import { useSettings } from './SettingsContext';
 
 interface Reminder {
   id: string;
-  medicationName: string;
-  dosage: string;
-  frequency: string;
-  time: string;
+  type: 'medication' | 'appointment';
+  medicationName?: string;
+  dosage?: string;
+  frequency?: string;
+  time?: string;
+  title?: string;
+  appointmentDate?: string;
+  appointmentTime?: string;
   notes?: string;
   isActive: boolean;
   nextDose?: string;
@@ -77,27 +82,52 @@ export const [ReminderProvider, useReminders] = createContextHook<ReminderContex
     if (Platform.OS === 'web') {
       return;
     }
-
+    
+    const { notifications } = useSettings();
+    const canSchedule = notifications.pushNotifications && 
+      (reminder.type === 'medication' ? notifications.medicationReminders : notifications.appointmentReminders);
+    
+    if (!canSchedule) {
+      console.log('⚠️ Notifications disabled in Settings, skipping schedule');
+      return;
+    }
+    
     try {
       await Notifications.cancelScheduledNotificationAsync(reminder.id);
+      if (!reminder.nextDose && !reminder.appointmentDate) return;
 
-      if (!reminder.nextDose) return;
-
-      const triggerDate = new Date(reminder.nextDose);
-      const now = new Date();
-      const secondsFromNow = Math.max(1, Math.floor((triggerDate.getTime() - now.getTime()) / 1000));
+      let triggerDate: Date;
+      if (reminder.type === 'appointment' && reminder.appointmentDate && reminder.appointmentTime) {
+        triggerDate = new Date(`${reminder.appointmentDate}T${reminder.appointmentTime}`);
+      } else if (reminder.nextDose) {
+        triggerDate = new Date(reminder.nextDose);
+      } else {
+        return;
+      }
       
-      if (secondsFromNow > 0) {
-        await Notifications.scheduleNotificationAsync({
-          identifier: reminder.id,
-          content: {
+      const now = new Date();
+      if (triggerDate.getTime() <= now.getTime()) {
+        triggerDate.setSeconds(now.getSeconds() + 5);
+      }
+
+      const content = reminder.type === 'medication' 
+        ? {
             title: 'Medication Reminder',
             body: `Time to take ${reminder.medicationName} (${reminder.dosage})`,
-            sound: true,
-          },
-          trigger: null,
-        });
-      }
+          }
+        : {
+            title: 'Appointment Reminder',
+            body: `Upcoming appointment: ${reminder.title}`,
+          };
+
+      await Notifications.scheduleNotificationAsync({
+        identifier: reminder.id,
+        content: {
+          ...content,
+          sound: true,
+        },
+        trigger: triggerDate,
+      });
     } catch (error) {
       console.error('Notification scheduling error:', error);
     }
@@ -107,7 +137,6 @@ export const [ReminderProvider, useReminders] = createContextHook<ReminderContex
     if (Platform.OS === 'web') {
       return;
     }
-
     try {
       await Notifications.cancelScheduledNotificationAsync(id);
     } catch (error) {

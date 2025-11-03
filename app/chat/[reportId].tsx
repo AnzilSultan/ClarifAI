@@ -12,11 +12,13 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Send, Bot, User, Volume2, Mic, Copy, Check } from 'lucide-react-native';
+import { Send, Bot, User, Volume2, Copy, Check } from 'lucide-react-native';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { getReport } from '@/services/reportService';
-import { sendMessage, getChatHistory } from '@/services/chatService';
+import { sendMessage, getChatHistory, saveChatMessage } from '@/services/chatService';
+import { getFirestore, collection, query as fsQuery, orderBy as fsOrderBy, onSnapshot } from 'firebase/firestore';
+import { getAuth } from 'firebase/auth';
 
 interface Message {
   id: string;
@@ -29,44 +31,100 @@ export default function ChatScreen() {
   const { reportId } = useLocalSearchParams<{ reportId: string }>();
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
+  const [historyLoading, setHistoryLoading] = useState<boolean>(true);
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
   const flatListRef = useRef<FlatList>(null);
   const { t } = useLanguage();
 
-
-  const { data: report } = useQuery({
+  const { data: report, isLoading: reportLoading } = useQuery({
     queryKey: ['report', reportId],
     queryFn: () => getReport(reportId),
     enabled: !!reportId,
   });
 
-  const { data: chatHistory = [] } = useQuery({
-    queryKey: ['chatHistory', reportId],
-    queryFn: () => getChatHistory(reportId),
-    enabled: !!reportId,
-  });
+  // Real-time chat history subscription
+  useEffect(() => {
+    const auth = getAuth();
+    const user = auth.currentUser;
+    if (!user || !reportId) return;
+
+    const db = getFirestore();
+    const chatRef = collection(db, 'users', user.uid, 'chats', reportId as string, 'messages');
+    const q = fsQuery(chatRef, fsOrderBy('timestamp', 'asc'));
+
+    setHistoryLoading(true);
+    const unsub = onSnapshot(q, snapshot => {
+      const loaded: Message[] = snapshot.docs.map((d) => {
+        const data = d.data() as any;
+        return {
+          id: d.id,
+          content: data.content,
+          role: data.role,
+          timestamp: data.timestamp?.toDate ? data.timestamp.toDate() : new Date(),
+        } as Message;
+      });
+      setMessages(loaded);
+      setHistoryLoading(false);
+    }, (error) => {
+      console.error('❌ Chat snapshot error:', error);
+      setHistoryLoading(false);
+    });
+
+    return () => unsub();
+  }, [reportId]);
+
+  // Removed query-driven history effect; now using real-time subscription above
 
   const sendMessageMutation = useMutation({
-    mutationFn: ({ message, reportContent }: { message: string; reportContent: string }) => {
-      // Add healthcare context to the message
-      const contextualMessage = `As a healthcare AI assistant, please respond to this question about the medical document: ${message}. If the question is not related to healthcare, medicine, or the provided document, please politely redirect the user to ask healthcare-related questions.`;
-      return sendMessage(contextualMessage, reportContent);
-    },
-    onSuccess: (response) => {
+    mutationFn: async ({ message, reportContent }: { message: string; reportContent: string }) => {
+      // Save user message to Firebase first
+      const userMessage: Message = {
+        id: Date.now().toString() + '_user',
+        content: message,
+        role: 'user',
+        timestamp: new Date(),
+      };
+      
+      await saveChatMessage(reportId, userMessage);
+      
+      // Send to Gemini AI
+      const response = await sendMessage(message, reportContent);
+      
+      // Save assistant response to Firebase
       const assistantMessage: Message = {
         id: Date.now().toString() + '_assistant',
         content: response.completion,
         role: 'assistant',
         timestamp: new Date(),
       };
+      
+      await saveChatMessage(reportId, assistantMessage);
+      
+      return { userMessage, assistantMessage };
+    },
+    onSuccess: ({ userMessage, assistantMessage }) => {
+      console.log('✅ Chat mutation success');
+      console.log('👤 User message:', userMessage.content.substring(0, 50) + '...');
+      console.log('🤖 Assistant message:', assistantMessage.content.substring(0, 50) + '...');
+      // Show assistant response immediately; onSnapshot will replace with canonical list
       setMessages(prev => [...prev, assistantMessage]);
       scrollToBottom();
+    },
+    onError: (error) => {
+      console.error('❌ Chat mutation error:', error);
+      // Add error message to chat
+      const errorMessage: Message = {
+        id: Date.now().toString() + '_error',
+        content: 'Sorry, I encountered an error processing your message. Please try again.',
+        role: 'assistant',
+        timestamp: new Date(),
+      };
+      setMessages(prev => [...prev, errorMessage]);
     },
   });
 
   const generateInitialSummary = React.useCallback(async () => {
     if (!report) return;
-    
     try {
       const summaryResponse = await sendMessage(
         'Please provide a comprehensive summary of this medical document in simple, easy-to-understand language. Focus on key findings, medications, diagnoses, and any recommendations.',
@@ -86,8 +144,10 @@ export default function ChatScreen() {
         role: 'assistant',
         timestamp: new Date(),
       };
-      
-      setMessages([summaryMessage, followUpMessage]);
+
+      // Persist initial messages so history is consistent across sessions/devices
+      await saveChatMessage(reportId as string, summaryMessage);
+      await saveChatMessage(reportId as string, followUpMessage);
     } catch (error) {
       console.error('Failed to generate initial summary:', error);
       const greeting: Message = {
@@ -96,37 +156,37 @@ export default function ChatScreen() {
         role: 'assistant',
         timestamp: new Date(),
       };
-      setMessages([greeting]);
+      await saveChatMessage(reportId as string, greeting);
     }
   }, [report, t]);
 
   useEffect(() => {
-    if (chatHistory.length > 0) {
-      setMessages(chatHistory);
-    } else if (report) {
-      // Auto-generate summary when chat loads
+    // After history loads for the first time and is empty, generate initial summary once
+    if (!historyLoading && report && messages.length === 0) {
       generateInitialSummary();
     }
-  }, [chatHistory, report, generateInitialSummary]);
+  }, [historyLoading, report, messages.length, generateInitialSummary]);
 
 
 
   const handleSendMessage = async () => {
     if (!message.trim() || !report) return;
 
+    const content = message.trim();
     const userMessage: Message = {
-      id: Date.now().toString(),
-      content: message.trim(),
+      id: Date.now().toString() + '_local',
+      content,
       role: 'user',
       timestamp: new Date(),
     };
-
+    // Optimistically show the user message; onSnapshot will replace
     setMessages(prev => [...prev, userMessage]);
     setMessage('');
     scrollToBottom();
 
+    console.log('🛫 Sending chat message for report:', reportId, 'content preview:', content.substring(0, 60));
     sendMessageMutation.mutate({
-      message: message.trim(),
+      message: content,
       reportContent: report.content,
     });
   };
@@ -296,19 +356,27 @@ export default function ChatScreen() {
           contentContainerStyle={styles.messagesContent}
           showsVerticalScrollIndicator={false}
           ListFooterComponent={
-            messages.length === 1 ? renderSuggestedQuestions : null
+            <>
+              {messages.length === 1 ? renderSuggestedQuestions() : null}
+              {sendMessageMutation.isPending && (
+                <View style={styles.typingIndicator}>
+                  <View style={styles.typingDots}>
+                    <View style={[styles.dot, styles.dot1]} />
+                    <View style={[styles.dot, styles.dot2]} />
+                    <View style={[styles.dot, styles.dot3]} />
+                  </View>
+                  <Text style={styles.typingText}>{t('aiTyping')}</Text>
+                </View>
+              )}
+            </>
           }
         />
 
-        {/* Loading indicator for AI response */}
-        {sendMessageMutation.isPending && (
-          <View style={styles.typingIndicator}>
-            <View style={styles.typingDots}>
-              <View style={[styles.dot, styles.dot1]} />
-              <View style={[styles.dot, styles.dot2]} />
-              <View style={[styles.dot, styles.dot3]} />
-            </View>
-            <Text style={styles.typingText}>{t('aiTyping')}</Text>
+        {/* Loading overlay for chat history initial load */}
+        {historyLoading && (
+          <View style={styles.historyOverlay}>
+            <ActivityIndicator size="small" color="#2563EB" />
+            <Text style={styles.loadingText}>{t('loading')}</Text>
           </View>
         )}
 
@@ -320,12 +388,10 @@ export default function ChatScreen() {
               value={message}
               onChangeText={setMessage}
               placeholder={t('askAboutReport')}
+              placeholderTextColor="#6B7280"
               multiline
               maxLength={500}
             />
-            <TouchableOpacity style={styles.micButton}>
-              <Mic size={20} color="#6B7280" />
-            </TouchableOpacity>
           </View>
           <TouchableOpacity
             style={[
@@ -333,6 +399,7 @@ export default function ChatScreen() {
               (!message.trim() || sendMessageMutation.isPending) && styles.sendButtonDisabled
             ]}
             onPress={handleSendMessage}
+            hitSlop={{ left: 12, right: 12, top: 12, bottom: 12 }}
             disabled={!message.trim() || sendMessageMutation.isPending}
           >
             <Send size={20} color="white" />
@@ -508,6 +575,13 @@ const styles = StyleSheet.create({
     color: '#6B7280',
     fontStyle: 'italic',
   },
+  historyOverlay: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+  },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -545,6 +619,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#2563EB',
     justifyContent: 'center',
     alignItems: 'center',
+    marginRight: 12,
   },
   sendButtonDisabled: {
     backgroundColor: '#D1D5DB',

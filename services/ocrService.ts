@@ -2,19 +2,17 @@ const GOOGLE_VISION_API_KEY = 'AIzaSyDn4ycoasGAHaS4wVm8Jy3JK_4Gv9NW6j8';
 
 export const processDocument = async (imageUri: string): Promise<string> => {
   try {
-    // Convert image to base64
     const response = await fetch(imageUri);
     const blob = await response.blob();
     const base64 = await new Promise<string>((resolve) => {
       const reader = new FileReader();
       reader.onloadend = () => {
         const result = reader.result as string;
-        resolve(result.split(',')[1]); // Remove data:image/jpeg;base64, prefix
+        resolve(result.split(',')[1]);
       };
       reader.readAsDataURL(blob);
     });
 
-    // Call Google Vision API
     const visionResponse = await fetch(
       `https://vision.googleapis.com/v1/images:annotate?key=${GOOGLE_VISION_API_KEY}`,
       {

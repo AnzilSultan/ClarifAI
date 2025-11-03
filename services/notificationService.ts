@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 
 export const setupNotifications = async () => {
   if (Platform.OS === 'web') {
-    return; // Skip notifications on web
+    return;
   }
 
   const { status } = await Notifications.requestPermissionsAsync();
@@ -28,7 +28,7 @@ export const scheduleReminderNotification = async (
   trigger: Date
 ) => {
   if (Platform.OS === 'web') {
-    return; // Skip notifications on web
+    return;
   }
 
   try {
@@ -49,7 +49,7 @@ export const scheduleReminderNotification = async (
 
 export const cancelNotification = async (id: string) => {
   if (Platform.OS === 'web') {
-    return; // Skip notifications on web
+    return;
   }
 
   try {
@@ -64,11 +64,9 @@ export const sendEmergencyNotification = async (
   location?: { latitude: number; longitude: number }
 ) => {
   try {
-    // In a real app, this would send SMS or push notifications to emergency contacts
     console.log('Sending emergency notifications to:', contacts);
     console.log('Location:', location);
     
-    // Mock emergency notification
     if (Platform.OS !== 'web') {
       await Notifications.scheduleNotificationAsync({
         content: {
@@ -76,7 +74,7 @@ export const sendEmergencyNotification = async (
           body: 'Your emergency contacts have been notified.',
           sound: true,
         },
-        trigger: null, // Send immediately
+        trigger: null,
       });
     }
   } catch (error) {

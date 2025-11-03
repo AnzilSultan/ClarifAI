@@ -45,7 +45,6 @@ Please answer questions about this document in a friendly, easy-to-understand wa
 
 export const getChatHistory = async (reportId: string): Promise<ChatMessage[]> => {
   try {
-    // Mock chat history - in a real app, this would be stored in a database
     return [];
   } catch (error) {
     console.error('Get chat history error:', error);
@@ -55,7 +54,6 @@ export const getChatHistory = async (reportId: string): Promise<ChatMessage[]> =
 
 export const saveChatMessage = async (reportId: string, message: ChatMessage): Promise<void> => {
   try {
-    // Mock save - in a real app, this would save to a database
     console.log('Saving chat message:', message);
   } catch (error) {
     console.error('Save chat message error:', error);

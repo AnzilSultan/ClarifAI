@@ -11,15 +11,18 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { router } from 'expo-router';
-import { ArrowLeft, User, Calendar, Ruler, Weight, Heart, AlertTriangle, Plus, X } from 'lucide-react-native';
+import { ArrowLeft, User, Calendar, Ruler, Weight, Heart, AlertTriangle, Plus, X, Phone } from 'lucide-react-native';
 import { Picker } from '@react-native-picker/picker';
 import { useAuth } from '@/contexts/AuthContext';
+import { getFirestore, doc, updateDoc } from 'firebase/firestore';
 
 export default function PersonalInfoScreen() {
   const { user, updateProfile } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [formData, setFormData] = useState({
+    name: '',
+    phoneNumber: '',
     age: '',
     height: '',
     weight: '',
@@ -33,20 +36,26 @@ export default function PersonalInfoScreen() {
   const [newCondition, setNewCondition] = useState('');
 
   useEffect(() => {
-    if (user?.personalInfo) {
-      const info = user.personalInfo;
-      setFormData({
-        age: info.age?.toString() || '',
-        height: info.height?.split(' ')[0] || '',
-        weight: info.weight?.split(' ')[0] || '',
-        bloodGroup: info.bloodGroup || '',
-        allergies: info.allergies || [],
-        conditions: info.conditions || [],
+    if (user) {
+      console.log('👤 Loading personal info from user:', {
+        displayName: user.displayName,
+        phoneNumber: user.phoneNumber,
+        personalInfo: user.personalInfo
       });
       
-      // Set units based on stored data
-      if (info.height?.includes('ft')) setHeightUnit('ft');
-      if (info.weight?.includes('lbs')) setWeightUnit('lbs');
+      setFormData({
+        name: user.displayName || '',
+        phoneNumber: user.phoneNumber || '',
+        age: user.personalInfo?.age?.toString() || '',
+        height: user.personalInfo?.height?.split(' ')[0] || '',
+        weight: user.personalInfo?.weight?.split(' ')[0] || '',
+        bloodGroup: user.personalInfo?.bloodGroup || '',
+        allergies: user.personalInfo?.allergies || [],
+        conditions: user.personalInfo?.conditions || [],
+      });
+      
+      if (user.personalInfo?.height?.includes('ft')) setHeightUnit('ft');
+      if (user.personalInfo?.weight?.includes('lbs')) setWeightUnit('lbs');
     }
   }, [user]);
 
@@ -58,7 +67,21 @@ export default function PersonalInfoScreen() {
       const heightWithUnit = formData.height ? `${formData.height} ${heightUnit}` : '';
       const weightWithUnit = formData.weight ? `${formData.weight} ${weightUnit}` : '';
       
+      console.log('🔄 Starting profile update...');
+      console.log('📝 Form data:', {
+        name: formData.name,
+        phoneNumber: formData.phoneNumber,
+        age: formData.age,
+        height: heightWithUnit,
+        weight: weightWithUnit,
+        bloodGroup: formData.bloodGroup,
+        allergies: formData.allergies,
+        conditions: formData.conditions,
+      });
+
       await updateProfile({
+        displayName: formData.name,
+        phoneNumber: formData.phoneNumber,
         personalInfo: {
           age: formData.age ? parseInt(formData.age) : undefined,
           height: heightWithUnit,
@@ -68,9 +91,27 @@ export default function PersonalInfoScreen() {
           conditions: formData.conditions,
         },
       });
+
+      if (user?.uid) {
+        const db = getFirestore();
+        const userRef = doc(db, 'users', user.uid);
+        
+        const updateData: any = {
+          displayName: formData.name,
+          phoneNumber: formData.phoneNumber,
+          updatedAt: new Date().toISOString(),
+        };
+
+        await updateDoc(userRef, updateData);
+        
+        console.log('✅ Firebase document updated successfully');
+        console.log('📊 Updated fields:', updateData);
+      }
       
+      Alert.alert('Success', 'Profile updated successfully!');
       router.back();
     } catch (error: any) {
+      console.error('❌ Profile update failed:', error);
       setError(error.message || 'Failed to update profile');
     } finally {
       setLoading(false);
@@ -128,9 +169,37 @@ export default function PersonalInfoScreen() {
       </View>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Basic Information */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Basic Information</Text>
+          
+          <View style={styles.inputGroup}>
+            <Text style={styles.inputLabel}>Full Name</Text>
+            <View style={styles.inputWithIcon}>
+              <User size={20} color="#6B7280" style={styles.inputIcon} />
+              <TextInput
+                style={[styles.input, styles.inputWithIconText]}
+                value={formData.name}
+                onChangeText={(text) => setFormData(prev => ({ ...prev, name: text }))}
+                placeholder="Enter your full name"
+                placeholderTextColor="#9CA3AF"
+              />
+            </View>
+          </View>
+
+          <View style={styles.inputGroup}>
+            <Text style={styles.inputLabel}>Phone Number</Text>
+            <View style={styles.inputWithIcon}>
+              <Phone size={20} color="#6B7280" style={styles.inputIcon} />
+              <TextInput
+                style={[styles.input, styles.inputWithIconText]}
+                value={formData.phoneNumber}
+                onChangeText={(text) => setFormData(prev => ({ ...prev, phoneNumber: text }))}
+                placeholder="Enter your phone number"
+                placeholderTextColor="#9CA3AF"
+                keyboardType="phone-pad"
+              />
+            </View>
+          </View>
           
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>Age</Text>
@@ -139,16 +208,15 @@ export default function PersonalInfoScreen() {
               value={formData.age}
               onChangeText={(text) => setFormData(prev => ({ ...prev, age: text }))}
               placeholder="25"
+              placeholderTextColor="#9CA3AF"
               keyboardType="numeric"
             />
           </View>
         </View>
 
-        {/* Physical Information */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Physical Information</Text>
           
-          {/* Height */}
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>Height</Text>
             <View style={styles.inputWithUnits}>
@@ -176,7 +244,6 @@ export default function PersonalInfoScreen() {
             </View>
           </View>
 
-          {/* Weight */}
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>Weight</Text>
             <View style={styles.inputWithUnits}>
@@ -204,7 +271,6 @@ export default function PersonalInfoScreen() {
             </View>
           </View>
 
-          {/* Blood Group */}
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>Blood Group</Text>
             <View style={styles.pickerContainer}>
@@ -227,7 +293,6 @@ export default function PersonalInfoScreen() {
           </View>
         </View>
 
-        {/* Allergies */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Allergies</Text>
           <View style={styles.addItemContainer}>
@@ -255,7 +320,6 @@ export default function PersonalInfoScreen() {
           </View>
         </View>
 
-        {/* Medical Conditions */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Medical Conditions</Text>
           <View style={styles.addItemContainer}>
@@ -412,6 +476,7 @@ const styles = StyleSheet.create({
   },
   picker: {
     height: 48,
+    color: '#1F2937',
   },
   addItemContainer: {
     flexDirection: 'row',
@@ -467,5 +532,27 @@ const styles = StyleSheet.create({
   },
   bottomPadding: {
     height: 32,
+  },
+  inputWithIcon: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F9FAFB',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  inputIcon: {
+    marginRight: 12,
+  },
+  inputWithIconText: {
+    flex: 1,
+    fontSize: 16,
+    color: '#1F2937',
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
   },
 });

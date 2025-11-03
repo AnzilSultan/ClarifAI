@@ -1,0 +1,2905 @@
+JOURNEYGENIE		57
+
+
+
+
+
+
+
+
+
+1. Introduction
+
+
+
+The tourism industry, being one of the largest and most dynamic sectors in the global economy, has always been a significant contributor to employment, cultural exchange, and economic development. However, as the demand for travel continues to rise, so do the complexities associated with it. Travelers today seek more than just a vacation—they desire unique, personalized, and hassle-free experiences that are tailored to their preferences. This growing demand for customization, along with the need for real-time information, seamless planning, and sustainability, has created a strong impetus for technological innovations in the industry.
+
+
+
+Among these innovations, Artificial Intelligence (AI) has emerged as a transformative force. From automating customer service with AI-driven chatbots to optimizing flight and hotel pricing algorithms, AI is reshaping how the tourism sector operates. At the core of this transformation lies the capability of AI to analyze vast amounts of data and provide tailored, intelligent solutions that enhance the overall travel experience. The use of AI in tourism not only improves customer satisfaction but also contributes to operational efficiency and sustainability, addressing some of the most pressing challenges in the sector.
+
+
+
+This research paper primarily focuses on the application of AI in tourism, with a specific emphasis on the use of generative AI models such as ChatGPT and Gemini to build a smart travel recommendation system. While AI has been employed in various aspects of travel and hospitality, the advent of generative AI offers new opportunities to revolutionize the way travelers interact with digital platforms. These AI models enable the creation of highly personalized travel itineraries, suggest dining options, accommodations, and attractions based on user preferences, and even adapt recommendations in real-time as new information becomes available.
+
+
+
+1.1 Overview of the System
+
+The proposed system, JourneyGenie, aims to leverage AI technologies to create an interactive travel recommendation platform that provides users with tailored suggestions for hotels, restaurants, and tourist attractions based on their preferences. The system is designed to address some of the major challenges faced by travelers today—such as information overload, outdated or irrelevant recommendations, and the time-consuming process of manually planning a trip.
+
+
+
+The core components of JourneyGenie include personalized travel recommendations, real-time data updates, and multimodal content delivery. The integration of ChatGPT allows for an engaging conversational interface, enabling users to interact with the system in natural language, ask questions about destinations, or refine their preferences on the go. Gemini, with its real-time search capabilities, ensures that the recommendations provided are not only accurate but also up-to-date, factoring in real-time conditions such as hotel availability, weather forecasts, or local events.
+
+
+
+Although the long-term vision for JourneyGenie includes providing comprehensive recommendations across various travel categories—such as accommodations, activities, and transportation—the current scope of the project focuses on implementing restaurant recommendations. This prototype serves as a proof of concept for how AI-driven systems can enhance user experience by offering personalized dining options that match individual preferences and constraints such as location, budget, and cuisine preferences.
+
+
+
+1.2 Motivation for the Study
+
+The rapid digitization of the tourism industry has resulted in a proliferation of platforms and services offering travel recommendations. However, most of these platforms follow a one-size-fits-all approach, providing generic suggestions that do not account for individual traveler preferences or the nuances of real-time conditions. Furthermore, these platforms often require users to sift through overwhelming amounts of information to find the most relevant options, adding complexity to an already cumbersome travel planning process.
+
+
+
+The motivation behind this study is to explore how AI can address these pain points by offering a more streamlined, personalized, and efficient travel planning experience. AI models like ChatGPT and Gemini have the potential to revolutionize the way travelers interact with technology, moving beyond static, pre-defined recommendations to dynamic, conversational interactions that adapt to user preferences in real-time. This kind of intelligent system can not only improve the user experience but also help businesses in the tourism industry build stronger customer loyalty through more meaningful interactions and recommendations.
+
+
+
+Moreover, sustainability has become a key concern in the travel industry, with both consumers and service providers increasingly seeking ways to minimize the environmental impact of tourism. AI can play a crucial role here by optimizing travel routes, reducing resource consumption, and recommending eco-friendly options, thus contributing to global sustainability goals. This research aims to investigate the potential of AI to not only enhance customer experience but also support the tourism industry’s sustainability efforts.
+
+
+
+1.3 Research Problem
+
+Despite the promising potential of AI in tourism, several challenges remain that hinder its widespread adoption and effective implementation. One major issue is the quality and availability of data. AI systems rely heavily on large datasets to make accurate predictions and recommendations, but tourism data can often be fragmented, inconsistent, or incomplete. Moreover, while AI can automate many processes, there are still ethical concerns regarding data privacy and algorithmic bias that need to be addressed, especially when dealing with sensitive user information in the context of travel preferences.
+
+
+
+Another critical challenge is the integration of AI into existing tourism systems. Many businesses in the sector, particularly small and medium enterprises (SMEs), lack the resources or technical expertise to implement advanced AI solutions. This study aims to highlight these barriers and propose potential solutions for making AI more accessible and beneficial across all levels of the tourism industry.
+
+
+
+1.4 Objective of the Study
+
+The primary objective of this research is to conduct a comprehensive literature review on the application of AI in tourism, focusing on the potential of generative AI models like ChatGPT and Gemini to enhance travel recommendation systems. Additionally, the study aims to demonstrate how these AI technologies can be integrated into a functional system, as exemplified by the JourneyGenie prototype, which provides personalized restaurant recommendations.
+
+
+
+Specifically, the objectives of this research are as follows:
+
+To analyze the current state of AI adoption in the tourism industry, with an emphasis on customer experience, operational efficiency, and sustainability.
+
+To evaluate the comparative advantages and limitations of ChatGPT and Gemini as generative AI models for travel recommendation systems.
+
+To develop and implement a prototype system that demonstrates the practical application of AI in personalized travel recommendations.
+
+To identify the challenges and opportunities associated with the integration of AI in the tourism sector, with a focus on data quality, algorithmic bias, privacy concerns, and system integration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+2. System Analysis
+
+
+
+System analysis is a critical phase in any development process, laying the foundation for understanding the problem domain, limitations of the current systems, and the technological requirements for the proposed solution. This section examines the existing systems used in travel recommendation platforms, outlines the limitations, and provides a detailed overview of the proposed system. It also addresses the functional and non-functional requirements, software and hardware specifications, and the key algorithms employed in the new system.
+
+
+
+2.1 Existing System
+
+
+
+Current travel recommendation systems are limited in their ability to provide highly personalized, real-time recommendations that cater to the unique preferences of individual travelers. Most of these systems rely on traditional filtering methods, user input, and fixed databases of options, resulting in static and generic suggestions that fail to adapt to dynamic user behaviors or preferences. Furthermore, they lack comprehensive integration of sustainable travel choices, which has become a critical requirement in today’s eco-conscious world.
+
+
+
+2.1.1 Limitations of Existing System
+
+
+
+The existing systems, while functional, face several drawbacks in meeting the modern demands of travelers:
+
+
+
+Lack of Personalization: Traditional systems provide one-size-fits-all recommendations. These systems typically offer limited personalization, often requiring users to manually search and select from predefined lists of hotels, restaurants, or attractions. This fails to cater to the nuanced preferences of individual travelers.
+
+Inability to Incorporate Real-Time Data: Existing platforms do not efficiently integrate real-time data like current weather, traffic conditions, or the availability of accommodations. As a result, users are forced to plan their trips based on static information, which can lead to issues such as overbooked hotels or poor travel route choices.
+
+Absence of Sustainability Features: Many existing systems are not equipped to suggest eco-friendly travel options. With increasing global concern over sustainability, travelers seek platforms that can suggest green accommodations, sustainable activities, or low-carbon transportation alternatives, which are often missing from traditional travel platforms.
+
+Manual Effort: Users of current systems are required to put in significant manual effort, often sorting through numerous recommendations that may not align with their preferences or needs. The absence of automation makes the process time-consuming and overwhelming for travelers.
+
+Limited Data Integration and Analysis: Most existing systems are limited in the variety and volume of data they can analyze. These platforms typically rely on a narrow set of data points (e.g., location, user rating) and cannot analyze broader patterns of user behavior to make more sophisticated recommendations.
+
+Minimal Interaction and Engagement: Current systems are primarily search-based and do not offer interactive features, such as feedback loops, to continuously refine and improve recommendations based on user input and real-time preferences.
+
+
+
+2.2 Literature Review
+
+
+
+Jian Xie, et al. (2024) TravelPlanner: A Benchmark for Real-World Planning with Language Agents is a paper that introduces a new benchmark designed to assess the travel planning abilities of language agents using large language models (LLMs). The focus is on evaluating how these agents handle complex, real-world travel scenarios. Key technologies include LLMs and language agents for communication and planning. Benefits include a detailed sandbox environment with 1,225 curated planning intents and reference plans. Challenges arise from agents struggling to stay on task and manage constraints, with even GPT-4 achieving only a 0.6% success rate. The system includes tools for accessing travel data like CitySearch and FlightSearch, but no specific algorithms are mentioned [5].
+
+
+
+Travel Itinerary Planner Using AI by Ankita Mudhale, et al. (2024), discusses personalizing and optimizing travel itinerary planning. Key technologies include AI, Natural Language Processing (NLP), and optimization algorithms, offering personalized travel plans and efficient itinerary optimization. Challenges include limited personalization, insufficient real-time integration, and difficulties with multimodal transport planning. Applications include user account management, real-time data integration, and multimodal transportation planning. Data sources consist of user inputs, travel booking systems, transportation databases, weather and traffic APIs. The paper emphasizes large language models and optimization algorithms. System components include front-end for user interaction, a back-end for data processing, and external API integration. Model development involves problem definition, data preprocessing, and algorithm selection [1]. 
+
+
+
+Smart Travel Planner based on AI is a project made by Khudaija Pinjari, et al. (2023), that focuses on developing an AI-driven tool to simplify travel planning. It uses technologies like Foursquare API, Java for Android, Android Studio, and Firebase for data storage. The system aims to offer an all-in-one travel solution by integrating services such as route optimization, hotel reservations, and sightseeing suggestions tailored to user preferences. Key features include meeting various user needs, from flights to dining and relaxation. While challenges aren't explicitly discussed, potential issues include integrating diverse services, developing intelligent algorithms, and creating a user-friendly interface. The application is web-based, with Foursquare API as the primary data source, though no specific algorithms are detailed [6].
+
+
+
+Yogesh K. Dwivedi, et al. (2023) Leveraging ChatGPT and other generative artificial intelligence (AI)-based applications in the hospitality and tourism industry analyzes the implementation of generative AI technologies, such as ChatGPT, in the hospitality and tourism sectors. Key technologies focus on generative artificial intelligence. Benefits include enhanced customer experiences, improved employee productivity, accurate query responses, and prompt resolutions. Challenges involve potential pitfalls in service delivery, as well as issues from the perspectives of companies, customers, and regulators. Applications encompass providing tourists with destination information, assisting in transportation decisions, and enhancing customer engagement and retention. Data sources include existing literature and practices related to generative AI applications in the industry [7].
+
+
+
+Nitin Liladhar Rane, et al. (2024) Gemini versus ChatGPT: applications, performance, architecture, capabilities, and implementation provides a comprehensive comparison between Gemini and ChatGPT, focusing on their applications, performance metrics, architectures, and capabilities in natural language processing. Key technologies include large language models (LLMs), transformer architecture, multimodal AI, text generation, and image processing. Benefits highlight their impact across industries, enhanced language capabilities, and improved human-computer interactions. Challenges include ensuring accuracy, mitigating biases, and addressing ethical concerns. Applications range from customer service automation to coding support. Data sources include academic papers and technical articles. The study focuses on comparing performance, scalability, and language generation abilities, examining architectural designs and model-specific characteristics [2].
+
+
+
+Artificial Intelligence in the Tourism Industry: An Overview of Reviews by Miguel-Ángel García-Madurga, and Ana-Julia Grilló-Méndez (2023) is a paper that focuses on enhancing customer experience, operational efficiency, and sustainability. Key technologies include chatbots, virtual assistants, and recommendation systems, which improve customer satisfaction, promote sustainability, and streamline operational efficiency. Challenges involve complex algorithms, financial and technical barriers, and catering to non-English speakers. AI applications offer instant, personalized customer responses, tailored travel recommendations, and sustainable operations. Data is sourced from customer queries, travel databases, and environmental data. The paper highlights natural language understanding, recommendation accuracy, and resource optimization. System components include customer service systems, recommendation engines, and environmental management systems. Model development involves problem definition, data preprocessing, algorithm selection, and deployment [3]. 
+
+
+
+
+Enhanced Travel Experience using Artificial Intelligence: A Data-driven Approach by Komal Londhea, et al. (2023), explores the development of a personalized travel planning system with a customized user interface. Key technologies include ChatGPT, prompt engineering, web scraping, playwright, and Google Travel, enabling personalized travel recommendations. Challenges involve lack of itinerary accuracy, reliance on external data sources, and balancing user privacy with personalized recommendations. Applications benefit travel agencies and tour operators by enhancing customer satisfaction and increasing bookings. Data sources include real-time flight and hotel data from Google Travel, and user inputs.The algorithm focus covers collaborative filtering, clustering, and recommendations. System components involve ChatGPT input for itinerary generation, web scraping for real-time data, and a content-based recommendation engine [8].
+
+
+
+Rajasshrie Pillai, Brijesh Sivathanu (2020) Adoption of AI-based chatbots for hospitality and tourism examines customer behavior regarding the use of AI-powered chatbots in India. Key technologies include AI chatbots, machine learning, and intelligent software algorithms. Benefits encompass 24/7 customer support, increased revenue opportunities, improved engagement, automated lead capture, reduced costs, and competitive advantages. Challenges highlight technological anxiety among customers, necessitating user-friendly, accessible chatbots that communicate in multiple languages. Applications include travel planning, booking support, and customer recommendations. Data sources comprise qualitative interviews with 36 senior managers and a survey of 1,480 customers. The analysis employs partial least squares structural equation modeling (PLS-SEM), and the system integrates chatbot interfaces with intelligent backend systems and natural language processing [9].
+
+
+
+Trip planner using Generative AI by K. Venkat Manideep, et al., showcases the creation of an AI-powered trip planner that delivers personalized recommendations, real-time updates, and seamless booking integration. Key technologies include React, Next.js, MongoDB, Prisma, Tailwind, NextAuth, AI algorithms, and machine learning. Benefits include personalized travel plans, real-time adjustments, and reduced planning effort. Challenges involve integrating multimodal transportation, developing routing algorithms, and addressing privacy and algorithmic transparency. Applications feature real-time itinerary updates, interactive route suggestions, AI chatbots, and virtual tours. Data sources include user preferences, real-time updates, and travel data. The system includes NLP-powered user interfaces, a backend for data retrieval, and AI chatbot integration. Development covers algorithm design, interface optimization, and privacy considerations [4].
+
+
+
+2.3 Proposed System
+
+
+
+The proposed system, JourneyGenie, addresses the shortcomings of traditional systems by incorporating advanced AI-driven recommendation engines that provide highly personalized, real-time travel suggestions. The system combines machine learning algorithms with sustainable travel initiatives to offer users dynamic and eco-friendly options based on their preferences, location, and current environmental conditions.
+
+
+
+
+
+2.3.1 Benefits of Proposed System
+
+Dynamic Personalization: Unlike traditional systems, JourneyGenie provides individualized travel recommendations by leveraging machine learning algorithms such as Matrix Factorization-ALS and K-Means clustering. These algorithms analyze user preferences, historical data, and real-time interactions to offer tailored suggestions for restaurants, hotels, and attractions.
+
+Real-Time Data Integration: JourneyGenie is designed to integrate real-time data, including weather, availability of accommodations, traffic conditions, and current events. By processing this information through algorithms such as K-Nearest Neighbors (KNN), the system ensures that users receive updated and contextually relevant suggestions throughout their trip.
+
+Sustainability Focus: The platform actively promotes eco-friendly travel by incorporating sustainability metrics into its recommendation system. Using algorithms like Collaborative Filtering, JourneyGenie highlights green travel options, such as low-carbon transportation and eco-friendly hotels, encouraging users to make environmentally conscious decisions.
+
+User Engagement and Feedback Loop: JourneyGenie fosters greater user engagement through a feedback mechanism where travelers can rate their experiences. This data is fed back into the system’s algorithms, particularly Restricted Boltzmann Machines (RBMs), to continuously refine and improve future recommendations.
+
+Automation and Efficiency: By automating the recommendation process, JourneyGenie saves users significant time and effort in trip planning. The system intelligently handles the logistics of filtering and sorting through vast amounts of data, ensuring that travelers receive optimized recommendations without manual intervention.
+
+
+
+2.3.2 Algorithms Utilized in the Proposed System
+
+
+
+The proposed system uses multiple models for personalized recommendations across hotels, attractions, and restaurants:
+
+
+
+Hotel and Attraction Recommendations: It employs Matrix Factorization using Alternating Least Squares (MF-ALS), which decomposes a user-item interaction matrix to identify latent factors influencing preferences. The ALS algorithm efficiently handles large datasets and incorporates new user preferences to address cold-start problems. The model is optimized using various ranks (4, 8, 12) and regularization to prevent overfitting, with performance measured by Root Mean Square Error (RMSE).
+
+
+
+Attraction Recommendations: A Restricted Boltzmann Machine (RBM) captures complex user-item interactions, utilizing a user-attraction interaction matrix. The model adjusts key parameters during training and evaluates performance using Contrastive Divergence to recommend attractions that match user interests.
+
+
+
+Restaurant Recommendations: A hybrid approach combines K-Means clustering with memory-based collaborative filtering. The dataset is filtered by destination and enhanced with relevant features. K-Means segments users, while K-Nearest Neighbors (KNN) identifies similar users within clusters using Cosine similarity. This method effectively balances content-based and collaborative filtering, allowing for tailored restaurant recommendations based on user preferences.
+
+
+
+2.4 Functional Requirements
+
+
+
+Functional requirements are essential for outlining the specific features and operations that the system must perform. JourneyGenie is designed to meet the following functional requirements:
+
+
+
+User Registration and Authentication: Users must be able to securely create accounts, log in, and manage their profiles. The system will store user preferences and historical travel data for personalized recommendation generation.
+
+Travel Recommendation Engine: JourneyGenie will provide personalized recommendations for restaurants, hotels, and attractions based on user preferences, historical data, and real-time inputs. The system will incorporate both AI algorithms and real-time data sources to ensure dynamic and relevant suggestions.
+
+Sustainability Recommendations: The system will include an option to prioritize eco-friendly choices. The platform will recommend accommodations and activities that adhere to sustainability standards, helping users reduce their carbon footprint during travel.
+
+Real-Time Data Integration: JourneyGenie will integrate real-time data, including weather updates, traffic conditions, and availability, ensuring that recommendations adapt dynamically to the changing environment.
+
+Interactive Dashboard: Users will have access to an intuitive dashboard that displays their personalized travel itinerary, sustainability metrics, and recommended options. This dashboard will allow users to make adjustments to their preferences, view real-time updates, and save their favorite recommendations.
+
+Feedback System: Users will be able to rate their experiences, and this feedback will be incorporated into the system’s recommendation engine to refine future suggestions.
+
+
+
+2.5 Software and Hardware Requirements
+
+2.5.1 Software Requirements
+
+
+
+Operating System: Windows, macOS, or Linux
+
+Programming Languages: Python (for Django framework), HTML, CSS, JavaScript
+
+Database: SQLite or PostgreSQL for storing user data, preferences, and recommendation history
+
+Machine Learning Libraries: Scikit-learn, TensorFlow, Keras, NumPy, Pandas
+
+Web Framework: Django, for building the web application
+
+APIs: Google Maps API (for location-based recommendations), OpenWeather API (for real-time weather updates)
+
+Browser: Modern web browser (Chrome, Firefox, or Safari) for accessing the web application
+
+Version Control: GitHub or GitLab for managing source code and collaboration
+
+
+
+2.5.2 Hardware Requirements
+
+
+
+Processor: Intel Core i5 or equivalent for handling real-time data processing
+
+RAM: Minimum 8 GB RAM for smooth processing of machine learning models and database queries
+
+Hard Disk: At least 250 GB SSD for fast data access and storage
+
+Internet Connection: Required for accessing real-time data and APIs
+
+
+
+
+
+
+3. Implementation
+
+
+
+3.1 Methodology
+
+
+
+The implementation of the JourneyGenie system is a multi-faceted process, encompassing data collection, user profiling, system architecture design, model training, and the development of a user-friendly interface. Each step is essential to ensure that the application provides accurate and personalized recommendations for hotels, attractions, and restaurants.
+
+
+
+3.1.1 Data Collection and Preparation
+
+
+
+Data is collected from various publicly available sources, focusing on tourist attractions, hotels, and restaurants, along with user reviews. The data extraction process iterates over multiple sources to gather essential information such as names, locations, ratings, reviews, pricing details, and available amenities. Tourist attractions and hotels are sourced from relevant online platforms, ensuring that the data is comprehensive and up to date.
+
+For restaurants, information about business details, user reviews, and ratings is gathered from large datasets. The dataset is filtered to include only relevant businesses that are currently open for operation. This collection process synchronizes all data sources, ensuring the extracted information is relevant and complete.
+
+
+
+Once collected, the data undergoes rigorous cleaning to ensure consistency, completeness, and accuracy before integration into the system. Missing values in fields like pricing and ratings are filled using statistical methods, and categorical data is standardized for ease of comparison. Each user and hotel entry is assigned a unique identifier for consistency across the database. For attractions, geographic coordinates and pricing details are cleaned and verified, while irrelevant businesses, such as closed establishments, are removed from the restaurant data. Sentiment analysis is also performed on review data to better understand user preferences.
+
+
+
+3.1.2 User Profiling and Segmentation
+
+
+
+User profiling is integral to delivering personalized recommendations. Users provide explicit preferences, behaviors, and demographic information, which allows the system to tailor its suggestions. For hotels, users select from a list of desired amenities, aligning recommendations with their preferences right from the start.
+
+
+
+When it comes to attractions, users rate predefined categories, such as cultural sites and adventure parks, helping to categorize them based on similar interests. For restaurants, users input dietary preferences, favorite cuisines, and budget constraints, which informs the restaurant recommendation module. This segmentation process ensures that even first-time users receive tailored recommendations throughout their trip.
+
+
+
+
+
+Figure 1 Data Pipeline Diagram
+
+
+
+3.1.3 System Architecture Design
+
+
+
+The system architecture is designed to be modular and scalable to manage large datasets effectively. It consists of several layers:
+
+
+
+Data Ingestion and Processing Layer: Responsible for collecting and processing data from various sources, transforming raw data into a unified format.
+
+Data Storage Layer: Utilizes a hybrid storage solution, employing relational databases for structured data (hotels) and NoSQL databases for unstructured data (user reviews).
+
+Recommendation Engine: Employs AI and machine learning algorithms to deliver personalized recommendations. Built using a microservices architecture, each recommendation module (hotels, attractions, restaurants) can be developed, tested, and scaled independently.
+
+User Interface Layer: Provides an interactive platform for users to input preferences and receive recommendations. The interface is designed to be responsive across devices, ensuring a seamless user experience.
+
+
+
+Figure 2 System Architecture Design
+
+
+
+3.2 Model Training and Evaluation
+
+
+
+The JourneyGenie system employs multiple models to generate personalized recommendations:
+
+
+
+Matrix Factorization using Alternating Least Squares (MF-ALS): Used for hotel and attraction recommendations, this model decomposes user-item interaction matrices to uncover latent factors influencing user preferences. The ALS algorithm is scalable and efficient, handling large datasets while preventing overfitting through regularization. The model is evaluated using Root Mean Square Error (RMSE), with lower values indicating better predictive accuracy.
+
+Restricted Boltzmann Machine (RBM): This neural network model captures complex user-item interactions and learns hidden preferences. It uses the user-attraction interaction matrix to recommend attractions based on learned user preferences.
+
+Hybrid Approach for Restaurant Recommendations: Combines K-Means clustering and memory-based collaborative filtering. The K-Means algorithm segments users based on attributes like cuisine types and sentiment scores, while K-Nearest Neighbors (KNN) identifies similar users within clusters. Cosine similarity is employed to measure user preference closeness, ensuring tailored recommendations.
+
+
+
+Table 1. Algorithm Evaluation Table 
+
+Algorithm 
+
+Matrix Factorization-ALS (MFS-ALS)
+
+Restricted Boltzmann Machine (RBM)
+
+K-means
+
+Memory-Based Collaborative Filtering (KNN)
+
+Input
+
+Hotels dataset, Users and Ratings, 
+
+Attractions dataset
+
+Restaurants dataset
+
+Reason for selection
+
+Scalable and effective for large datasets. Captures user preferences and item characteristics through latent factors.
+
+Learns complex patterns in data and is effective in uncovering hidden preferences. Can handle missing data and uncover hidden structures.
+
+Effective for clustering new users and making collaborative recommendations within clusters.
+
+
+
+Leverages user-item similarity for personalized recommendations based on historical interactions. Best for datasets with rich user interaction history.
+
+Key Parameters
+
+Trained with three different ranks (4, 8, 12), representing latent factors(used to capture user-item interactions), max 5 iterations, regularization of 0.01. (prevents overfitting)
+
+Various combinations of parameters: number of epochs(Number of complete passes through the training dataset), learning rates, batch sizes, hidden units.
+
+Optimal K determined through Elbow analysis, Similarity metric (Cosine)
+
+Number of recommendations, Similarity metrics (Cosine, Pearson)
+
+Evaluation
+
+Root Mean Square Error (RMSE)
+
+Contrastive Divergence algorithm.
+
+Inertia and Silhouette scores for K-Means, Cosine similarity for KNN.
+
+Precision, Recall.
+
+
+
+Interpretation
+
+A lower RMSE indicates better model performance, as it means the predictions are closer to the actual ratings.
+
+Lower reconstruction error indicates better performance of the RBM in capturing the underlying patterns in the data.
+
+A higher Silhouette Score indicates better clustering quality, as the data points are well-separated from other clusters.
+
+Higher precision indicates that the recommendations are more relevant.
+
+Recommendation
+
+Predict ratings for hotels that users haven’t visited yet based on their preferences.
+
+Recommend attractions based on learned preferences and user profiles, handling complex interactions.
+
+Recommend restaurants by assigning users to clusters and finding the closest matches within clusters.
+
+Recommend restaurants by finding similar users and identifying highly-rated options from their preferences.
+
+
+
+
+
+3.3 Output and Data Product
+
+
+
+The data product for JourneyGenie is an interactive application developed using Streamlit. The application allows users to input travel details, budget, and preferences for hotels, attractions, and restaurants.
+
+
+
+Hotels: Recommendations are generated from the MF-ALS model, filtered by budget and location, presenting the top five hotels with the highest scores.
+
+Attractions: Recommendations from the RBM model consider the time of day and user preferences, optimizing itineraries for efficient travel.
+
+Restaurants: The hybrid recommendation model provides distinct suggestions for breakfast, lunch, and dinner, ensuring that two options per meal are recommended for the duration of the trip.
+
+
+
+3.4 Source Code
+
+To effectively comprehend the source code, it's essential to first explore the tools utilized in building the application and the rationale behind the chosen project structure. The recommendation algorithm for JourneyGenie was initially developed and tested in Jupyter Notebook, allowing for an iterative approach to refining its logic. Using Python, we implemented various filtering and ranking techniques based on user preferences, such as cuisine type, meal type, and city. This environment facilitated quick prototyping and testing of different algorithms, enabling us to evaluate their effectiveness in generating relevant recommendations. After thorough testing and validation, the final version of the algorithm was integrated into the Django application, ensuring seamless functionality and reliability in providing personalized restaurant suggestions to users.
+
+unified_recommendation_system_restaurants.ipynb
+
+import pandas as pd
+
+import random
+
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+from sklearn.cluster import KMeans
+
+from sklearn.neighbors import NearestNeighbors
+
+
+
+# Load datasets
+
+restaurants_df = pd.read_csv(r"C:\Users\dell\Desktop\JourneyGenie\JourneyGenie\Datasets\faker\restaurants_india.xls")
+
+users_df = pd.read_csv(r"C:\Users\dell\Desktop\JourneyGenie\JourneyGenie\Datasets\faker\users_india.xls")
+
+ratings_df = pd.read_csv(r"C:\Users\dell\Desktop\JourneyGenie\JourneyGenie\Datasets\faker\ratings_india.xls")
+
+
+
+# Combine relevant restaurant features
+
+restaurant_features = restaurants_df[['category', 'price_range_for_two', 'sentiment_score', 'star_rating', 'meal_type']]
+
+
+
+# Explode the list-like 'meal_type' column into multiple rows (if needed)
+
+restaurants_df = restaurants_df.explode('meal_type')
+
+
+
+# Apply One-Hot Encoding to categorical features
+
+restaurant_encoded = pd.get_dummies(restaurant_features, columns=['category', 'price_range_for_two', 'meal_type'])
+
+
+
+# Scale numerical features ('sentiment_score' and 'star_rating')
+
+scaler = StandardScaler()
+
+restaurant_encoded[['sentiment_score', 'star_rating']] = scaler.fit_transform(restaurant_encoded[['sentiment_score', 'star_rating']])
+
+
+
+# Apply K-Means clustering
+
+kmeans = KMeans(n_clusters=5, random_state=42)
+
+restaurants_df['cluster'] = kmeans.fit_predict(restaurant_encoded)
+
+
+
+# Function to recommend restaurants based on K-Means
+
+def recommend_restaurants_kmeans(user_preferences, restaurants_df):
+
+    cluster_size = user_preferences.get('cluster', -1)
+
+    
+
+    while True:
+
+        filtered_restaurants = restaurants_df[restaurants_df['cluster'] == cluster_size]
+
+        
+
+        # Filter based on user preferences
+
+        if 'preferred_cuisine' in user_preferences:
+
+            filtered_restaurants = filtered_restaurants[filtered_restaurants['category'] == user_preferences['preferred_cuisine']]
+
+        if 'preferred_meal' in user_preferences:
+
+            filtered_restaurants = filtered_restaurants[filtered_restaurants['meal_type'] == user_preferences['preferred_meal']]
+
+        if 'location_city' in user_preferences:
+
+            filtered_restaurants = filtered_restaurants[filtered_restaurants['city'] == user_preferences['location_city']]
+
+        if 'preferred_price_range' in user_preferences:
+
+            filtered_restaurants = filtered_restaurants[filtered_restaurants['price_range_for_two'] == user_preferences['preferred_price_range']]
+
+        if not filtered_restaurants.empty:
+
+            recommended_restaurants = filtered_restaurants.sample(min(5, len(filtered_restaurants)))
+
+            break
+
+        else:
+
+            cluster_size += 1
+
+            if cluster_size >= restaurants_df['cluster'].max() + 1:
+
+                print("No more clusters available to search.")
+
+                recommended_restaurants = pd.DataFrame(columns=['name', 'category', 'meal_type', 'city'])
+
+                break
+
+
+
+    return recommended_restaurants[['name', 'category', 'meal_type', 'city']]
+
+
+
+# Create User-Item Matrix for KNN
+
+user_item_matrix = ratings_df.pivot_table(index='user_id', columns='restaurant_id', values='rating').fillna(0)
+
+knn = NearestNeighbors(metric='cosine', algorithm='brute')
+
+knn.fit(user_item_matrix)
+
+
+
+# Function to recommend restaurants based on KNN
+
+def recommend_restaurants_knn(user_id, user_item_matrix, restaurants_df, n_recommendations=5):
+
+    distances, indices = knn.kneighbors([user_item_matrix.loc[user_id]], n_neighbors=n_recommendations + 1)
+
+    similar_users = indices.flatten()[1:]
+
+
+
+    similar_users_ratings = user_item_matrix.iloc[similar_users].mean(axis=0)
+
+    recommended_restaurants = similar_users_ratings.nlargest(n_recommendations)
+
+
+
+    return restaurants_df[restaurants_df['restaurant_id'].isin(recommended_restaurants.index)][['name', 'category', 'city']]
+
+
+
+# Function to combine both recommendations
+
+def recommend_restaurants(user_id, user_preferences, restaurants_df):
+
+    # Get K-Means recommendations
+
+    kmeans_recommendations = recommend_restaurants_kmeans(user_preferences, restaurants_df)
+
+
+
+    # Get KNN recommendations for the selected user
+
+    knn_recommendations = recommend_restaurants_knn(user_id, user_item_matrix, restaurants_df)
+
+
+
+    # Combine recommendations
+
+    combined_recommendations = pd.concat([kmeans_recommendations, knn_recommendations]).drop_duplicates()
+
+    
+
+    return combined_recommendations
+
+
+
+# Example user preferences (Replace this with actual user inputs)
+
+user_preferences = {
+
+    'preferred_cuisine': 'North Indian',
+
+    'preferred_meal': 'lunch',
+
+    'location_city': 'Mumbai',
+
+    'preferred_price_range': 'Rs. 400-Rs. 800'
+
+}
+
+
+
+# Select a random user ID from the available user IDs
+
+user_id = random.choice(user_item_matrix.index)
+
+
+
+# Get combined recommendations
+
+combined_recommendations = recommend_restaurants(user_id, user_preferences, restaurants_df)
+
+
+
+print("\nRestaurant Recommendations:")
+
+print(combined_recommendations)
+
+
+
+
+
+testing_accuracy_unified_model.ipynb
+
+1. Import Libraries
+
+# Import necessary libraries
+
+import pandas as pd
+
+import random
+
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+from sklearn.cluster import KMeans
+
+from sklearn.neighbors import NearestNeighbors
+
+from sklearn.model_selection import train_test_split
+
+2. Load Datasets
+
+
+
+# Load datasets
+
+restaurants_df = pd.read_csv(r"C:\Users\dell\Desktop\JourneyGenie\JourneyGenie\Datasets\faker\restaurants_india.xls")
+
+users_df = pd.read_csv(r"C:\Users\dell\Desktop\JourneyGenie\JourneyGenie\Datasets\faker\users_india.xls")
+
+ratings_df = pd.read_csv(r"C:\Users\dell\Desktop\JourneyGenie\JourneyGenie\Datasets\faker\ratings_india.xls")
+
+
+
+# Check the first few rows of the restaurant dataset to confirm structure
+
+print(restaurants_df.head())
+
+
+
+3. Preprocess Restaurant Data
+
+
+
+# Preprocess restaurants data
+
+# Select relevant features
+
+restaurant_features = restaurants_df[['restaurant_id', 'category', 'price_range_for_two', 'sentiment_score', 'star_rating', 'meal_type']]
+
+# Explode meal_type into multiple rows if it contains lists
+
+restaurants_df = restaurants_df.explode('meal_type')
+
+
+
+# One-Hot Encoding for categorical features
+
+restaurant_encoded = pd.get_dummies(restaurant_features, columns=['category', 'price_range_for_two', 'meal_type'])
+
+
+
+# Scale numerical features
+
+scaler = StandardScaler()
+
+restaurant_encoded[['sentiment_score', 'star_rating']] = scaler.fit_transform(restaurant_encoded[['sentiment_score', 'star_rating']])
+
+
+
+4. Apply K-Means Clustering
+
+
+
+# Apply K-Means clustering
+
+kmeans = KMeans(n_clusters=5, random_state=42)
+
+restaurants_df['cluster'] = kmeans.fit_predict(restaurant_encoded)
+
+
+
+5. Define K-Means Recommendation Function
+
+
+
+# Function to recommend restaurants based on K-Means
+
+def recommend_restaurants_kmeans(user_preferences, restaurants_df):
+
+    cluster_size = user_preferences.get('cluster', -1)
+
+    
+
+    while True:
+
+        filtered_restaurants = restaurants_df[restaurants_df['cluster'] == cluster_size]
+
+        
+
+        # Filter based on user preferences
+
+        if 'preferred_cuisine' in user_preferences:
+
+            filtered_restaurants = filtered_restaurants[filtered_restaurants['category'] == user_preferences['preferred_cuisine']]
+
+        if 'preferred_meal' in user_preferences:
+
+            filtered_restaurants = filtered_restaurants[filtered_restaurants['meal_type'] == user_preferences['preferred_meal']]
+
+        if 'location_city' in user_preferences:
+
+            filtered_restaurants = filtered_restaurants[filtered_restaurants['city'] == user_preferences['location_city']]
+
+        if 'preferred_price_range' in user_preferences:
+
+            filtered_restaurants = filtered_restaurants[filtered_restaurants['price_range_for_two'] == user_preferences['preferred_price_range']]
+
+        if not filtered_restaurants.empty:
+
+            recommended_restaurants = filtered_restaurants.sample(min(5, len(filtered_restaurants)))
+
+            break
+
+        else:
+
+            cluster_size += 1
+
+            if cluster_size >= restaurants_df['cluster'].max() + 1:
+
+                print("No more clusters available to search.")
+
+                recommended_restaurants = pd.DataFrame(columns=['restaurant_id', 'name', 'category', 'meal_type', 'city'])
+
+                break
+
+
+
+    return recommended_restaurants[['restaurant_id', 'name', 'category', 'meal_type', 'city']]
+
+
+
+6. Create User-Item Matrix for KNN
+
+
+
+# Create User-Item Matrix for KNN
+
+user_item_matrix = ratings_df.pivot_table(index='user_id', columns='restaurant_id', values='rating').fillna(0)
+
+knn = NearestNeighbors(metric='cosine', algorithm='brute')
+
+knn.fit(user_item_matrix)
+
+
+
+7. Define KNN Recommendation Function
+
+
+
+# Function to recommend restaurants based on KNN
+
+def recommend_restaurants_knn(user_id, user_item_matrix, restaurants_df, n_recommendations=5):
+
+    distances, indices = knn.kneighbors([user_item_matrix.loc[user_id]], n_neighbors=n_recommendations + 1)
+
+    similar_users = indices.flatten()[1:]
+
+
+
+    similar_users_ratings = user_item_matrix.iloc[similar_users].mean(axis=0)
+
+    recommended_restaurants = similar_users_ratings.nlargest(n_recommendations)
+
+
+
+    return restaurants_df[restaurants_df['restaurant_id'].isin(recommended_restaurants.index)][['restaurant_id', 'name', 'category', 'city']]
+
+
+
+8. Define Precision Calculation Function
+
+
+
+# Function to calculate Precision at K
+
+def calculate_precision_at_k(recommended, actual, k=5):
+
+    recommended = recommended.head(k)['restaurant_id']  # Ensure we're checking restaurant_ids
+
+    relevant_items = actual[actual.index.isin(recommended)]
+
+    precision = len(relevant_items) / k
+
+    return precision
+
+
+
+9. Split Ratings into Train and Test Sets
+
+
+
+# Split ratings into train and test sets
+
+train_ratings, test_ratings = train_test_split(ratings_df, test_size=0.2, random_state=42)
+
+
+
+# Create user-item matrices for train and test sets
+
+train_user_item_matrix = train_ratings.pivot_table(index='user_id', columns='restaurant_id', values='rating').fillna(0)
+
+test_user_item_matrix = test_ratings.pivot_table(index='user_id', columns='restaurant_id', values='rating').fillna(0)
+
+
+
+10. Example User Preferences
+
+
+
+# Example user preferences (Replace this with actual user inputs)
+
+user_preferences = {
+
+    'preferred_cuisine': 'North Indian',
+
+    'preferred_meal': 'lunch',
+
+    'location_city': 'Mumbai',
+
+    'preferred_price_range': 'Rs. 400-Rs. 800'
+
+}
+
+
+
+11. Evaluate K-Means Recommendations
+
+
+
+# Evaluate K-Means recommendations
+
+precision_scores_kmeans = []
+
+for user_id in test_user_item_matrix.index:
+
+    kmeans_recommendations = recommend_restaurants_kmeans(user_preferences, restaurants_df)
+
+    actual_ratings = test_user_item_matrix.loc[user_id]
+
+    precision = calculate_precision_at_k(kmeans_recommendations, actual_ratings)
+
+    precision_scores_kmeans.append(precision)
+
+
+
+average_precision_kmeans = sum(precision_scores_kmeans) / len(precision_scores_kmeans)
+
+print(f'Average Precision at K for K-Means: {average_precision_kmeans:.2f}')
+
+
+
+12. Evaluate KNN Recommendations
+
+
+
+# Evaluate KNN recommendations
+
+precision_scores_knn = []
+
+for user_id in test_user_item_matrix.index:
+
+    knn_recommendations = recommend_restaurants_knn(user_id, train_user_item_matrix, restaurants_df)
+
+    actual_ratings = test_user_item_matrix.loc[user_id]
+
+    precision = calculate_precision_at_k(knn_recommendations, actual_ratings)
+
+    precision_scores_knn.append(precision)
+
+
+
+average_precision_knn = sum(precision_scores_knn) / len(precision_scores_knn)
+
+print(f'Average Precision at K for KNN: {average_precision_knn:.2f}')
+
+
+
+
+
+Django was selected for its robust framework, which facilitates rapid development and scalability while ensuring a clean and maintainable codebase. The directory structure is organized to enhance modularity, with separate folders for app-specific components, templates, static files, and the main project settings. This approach streamlines development, promotes best practices, and simplifies collaboration, ultimately leading to a more efficient workflow for the JourneyGenie application.
+
+
+
+Django Project Directory Structure
+
+
+
+C:\
+
+└── Users\
+
+    └── dell\
+
+        └── Django_JourneyGenie\
+
+            ├── manage.py
+
+            ├── Django_JourneyGenie\
+
+            │   ├── __init__.py
+
+            │   ├── asgi.py
+
+            │   ├── settings.py
+
+            │   ├── urls.py
+
+            │   └── wsgi.py
+
+            ├── recommendations\
+
+            │   ├── migrations\
+
+            │   │   └── __init__.py
+
+            │   ├── __init__.py
+
+            │   ├── admin.py
+
+            │   ├── apps.py
+
+            │   ├── models.py
+
+            │   ├── views.py
+
+            │   ├── urls.py
+
+            │   ├── forms.py
+
+            │   └── templates\
+
+            │       └── recommendations\
+
+            │           ├── home.html
+
+            │           ├── base.html
+
+            │           ├── login.html
+
+            │           ├── profile.html
+
+            │           └── results.html
+
+            ├── static\
+
+            │   ├── css\
+
+            │   │   └── styles.css
+
+            │   ├── js\
+
+            │   │   ├── sparkles.js
+
+            │   │   └── tooltip.js
+
+            │   └── images\
+
+            │       └── genie.png
+
+            └── db.sqlite3
+
+
+
+
+
+
+
+views.py
+
+# recommendations/views.py
+
+from django.shortcuts import render
+
+import pandas as pd
+
+import random
+
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+from sklearn.cluster import KMeans
+
+from sklearn.neighbors import NearestNeighbors
+
+
+
+# Load datasets (make sure the path is correct)
+
+restaurants_df = pd.read_csv(r"C:\Users\dell\Desktop\JourneyGenie\JourneyGenie\Datasets\faker\restaurants_india.xls")
+
+users_df = pd.read_csv(r"C:\Users\dell\Desktop\JourneyGenie\JourneyGenie\Datasets\faker\users_india.xls")
+
+ratings_df = pd.read_csv(r"C:\Users\dell\Desktop\JourneyGenie\JourneyGenie\Datasets\faker\ratings_india.xls")
+
+tooltip_restaurants_df = pd.read_excel(r"C:\Users\dell\Desktop\JourneyGenie\JourneyGenie\Datasets\faker\excel_restaurants_india.xlsx")
+
+
+
+# Create a mapping of restaurant names to attributes for tooltips
+
+restaurant_attributes = tooltip_restaurants_df.set_index('name').T.to_dict()
+
+
+
+# Combine relevant restaurant features for KMeans recommendations
+
+restaurant_features = restaurants_df[['category', 'price_range_for_two', 'sentiment_score', 'star_rating', 'meal_type']]
+
+
+
+# Explode the list-like 'meal_type' column into multiple rows (if needed)
+
+restaurants_df = restaurants_df.explode('meal_type')
+
+
+
+# Apply One-Hot Encoding to categorical features
+
+restaurant_encoded = pd.get_dummies(restaurant_features, columns=['category', 'price_range_for_two', 'meal_type'])
+
+
+
+# Scale numerical features ('sentiment_score' and 'star_rating')
+
+scaler = StandardScaler()
+
+restaurant_encoded[['sentiment_score', 'star_rating']] = scaler.fit_transform(restaurant_encoded[['sentiment_score', 'star_rating']])
+
+
+
+# Apply K-Means clustering
+
+kmeans = KMeans(n_clusters=5, random_state=42)
+
+restaurants_df['cluster'] = kmeans.fit_predict(restaurant_encoded)
+
+
+
+# Function to recommend restaurants based on K-Means
+
+def recommend_restaurants_kmeans(user_preferences, restaurants_df):
+
+    cluster_size = user_preferences.get('cluster', -1)
+
+    
+
+    while True:
+
+        filtered_restaurants = restaurants_df[restaurants_df['cluster'] == cluster_size]
+
+        
+
+        # Filter based on user preferences
+
+        if 'preferred_cuisine' in user_preferences:
+
+            filtered_restaurants = filtered_restaurants[filtered_restaurants['category'] == user_preferences['preferred_cuisine']]
+
+        if 'preferred_meal' in user_preferences:
+
+            filtered_restaurants = filtered_restaurants[filtered_restaurants['meal_type'] == user_preferences['preferred_meal']]
+
+        if 'location_city' in user_preferences:
+
+            filtered_restaurants = filtered_restaurants[filtered_restaurants['city'] == user_preferences['location_city']]
+
+        if 'preferred_price_range' in user_preferences:
+
+            filtered_restaurants = filtered_restaurants[filtered_restaurants['price_range_for_two'] == user_preferences['preferred_price_range']]
+
+        
+
+        if not filtered_restaurants.empty:
+
+            recommended_restaurants = filtered_restaurants.sample(min(5, len(filtered_restaurants)))
+
+            break
+
+        else:
+
+            cluster_size += 1
+
+            if cluster_size >= restaurants_df['cluster'].max() + 1:
+
+                recommended_restaurants = pd.DataFrame(columns=['name', 'category', 'meal_type', 'city'])
+
+                break
+
+
+
+    return recommended_restaurants[['name', 'category', 'meal_type', 'city']]
+
+
+
+# Create User-Item Matrix for KNN
+
+user_item_matrix = ratings_df.pivot_table(index='user_id', columns='restaurant_id', values='rating').fillna(0)
+
+knn = NearestNeighbors(metric='cosine', algorithm='brute')
+
+knn.fit(user_item_matrix)
+
+
+
+# Function to recommend restaurants based on KNN
+
+def recommend_restaurants_knn(user_id, user_item_matrix, restaurants_df, n_recommendations=5):
+
+    distances, indices = knn.kneighbors([user_item_matrix.loc[user_id]], n_neighbors=n_recommendations + 1)
+
+    similar_users = indices.flatten()[1:]
+
+
+
+    similar_users_ratings = user_item_matrix.iloc[similar_users].mean(axis=0)
+
+    recommended_restaurants = similar_users_ratings.nlargest(n_recommendations)
+
+
+
+    return restaurants_df[restaurants_df['restaurant_id'].isin(recommended_restaurants.index)][['name', 'category', 'city']]
+
+
+
+# Function to combine both recommendations
+
+def recommend_restaurants(user_id, user_preferences, restaurants_df):
+
+    # Get K-Means recommendations
+
+    kmeans_recommendations = recommend_restaurants_kmeans(user_preferences, restaurants_df)
+
+
+
+    # Get KNN recommendations for the selected user
+
+    knn_recommendations = recommend_restaurants_knn(user_id, user_item_matrix, restaurants_df)
+
+
+
+    # Combine recommendations
+
+    combined_recommendations = pd.concat([kmeans_recommendations, knn_recommendations]).drop_duplicates()
+
+    
+
+    return combined_recommendations
+
+
+
+# View for the home page
+
+def home_view(request):
+
+    return render(request, 'recommendations/home.html')
+
+
+
+# View for handling recommendations
+
+def recommend_view(request):
+
+    if request.method == 'POST':
+
+        preferred_cuisine = request.POST.get('preferred_cuisine')
+
+        preferred_meal = request.POST.get('preferred_meal')
+
+        location_city = request.POST.get('location_city')
+
+        preferred_price_range = request.POST.get('preferred_price_range')
+
+
+
+        # Create user preferences dictionary
+
+        user_preferences = {
+
+            'preferred_cuisine': preferred_cuisine,
+
+            'preferred_meal': preferred_meal,
+
+            'location_city': location_city,
+
+            'preferred_price_range': preferred_price_range,
+
+        }
+
+
+
+        # Select a random user ID from the available user IDs
+
+        user_id = random.choice(user_item_matrix.index)
+
+
+
+        # Get combined recommendations
+
+        combined_recommendations = recommend_restaurants(user_id, user_preferences, restaurants_df)
+
+
+
+        # Pass the input values and recommendations to the results.html template
+
+        context = {
+
+            'preferred_cuisine': preferred_cuisine,
+
+            'preferred_meal': preferred_meal,
+
+            'location_city': location_city,
+
+            'preferred_price_range': preferred_price_range,
+
+            'recommended_restaurants': combined_recommendations.to_dict(orient='records'),  # Convert DataFrame to list of dicts
+
+            'restaurant_attributes': restaurant_attributes,  # Pass the restaurant attributes for tooltips
+
+        }
+
+        return render(request, 'recommendations/results.html', context)
+
+
+
+    # If not a POST request, render the home page
+
+    return render(request, 'recommendations/home.html')
+
+
+
+# View for the login page
+
+def login_view(request):
+
+    return render(request, 'recommendations/login.html')
+
+
+
+# View for the profile page
+
+def profile_view(request):
+
+    return render(request, 'recommendations/profile.html')
+
+
+
+
+
+login.html
+
+<!-- recommendations/templates/recommendations/login.html -->
+
+
+
+<!DOCTYPE html>
+
+{% load static %}
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login</title>
+
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+</head>
+
+<body>
+
+    <div class="moving-background"></div> <!-- Moving background for effect -->
+
+
+
+    <div class="login-container">
+
+        <h2>Login to JourneyGenie</h2>
+
+        <form method="POST" action="{% url 'login' %}">
+
+            {% csrf_token %}
+
+            <div class="input-item">
+
+                <label for="username">Username:</label>
+
+                <input type="text" id="username" name="username" required>
+
+            </div>
+
+            <div class="input-item">
+
+                <label for="password">Password:</label>
+
+                <input type="password" id="password" name="password" required>
+
+            </div>
+
+            <button type="submit" class="submit-button">Login</button>
+
+        </form>
+
+
+
+        <p>Don't have an account? <a href="{% url 'signup' %}">Sign up here</a>.</p>
+
+    </div>
+
+
+
+    <script src="{% static 'js/sparkles.js' %}"></script>
+
+</body>
+
+</html>
+
+
+
+
+
+
+
+profile.html
+
+<!-- recommendations/templates/recommendations/profile.html -->
+
+{% extends 'recommendations/base.html' %}
+
+
+
+{% block title %}Profile - JourneyGenie{% endblock %}
+
+
+
+{% block content %}
+
+<div class="profile-container">
+
+    <h2>Your Profile</h2>
+
+    <form method="POST" action="{% url 'update_profile' %}">
+
+        {% csrf_token %}
+
+        <div class="input-item">
+
+            <label for="username">Username:</label>
+
+            <input type="text" id="username" name="username" value="{{ user.username }}" readonly>
+
+        </div>
+
+        <div class="input-item">
+
+            <label for="email">Email:</label>
+
+            <input type="email" id="email" name="email" value="{{ user.email }}" required>
+
+        </div>
+
+        <div class="input-item">
+
+            <label for="first_name">First Name:</label>
+
+            <input type="text" id="first_name" name="first_name" value="{{ user.first_name }}" required>
+
+        </div>
+
+        <div class="input-item">
+
+            <label for="last_name">Last Name:</label>
+
+
+
+
+
+results.html
+
+<!DOCTYPE html>
+
+{% load static %}
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Recommendations</title>
+
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+    <style>
+
+        body {
+
+            display: flex;
+
+            flex-direction: column; /* Stack content vertically */
+
+            justify-content: space-between; /* Ensure space between sections */
+
+            align-items: center;
+
+            margin: 0;
+
+            height: 100vh;
+
+            font-family: Arial, sans-serif;
+
+            padding: 20px; /* Add padding for better spacing */
+
+            box-sizing: border-box; /* Include padding in height calculation */
+
+        }
+
+        .container {
+
+            display: flex;
+
+            width: 100%; /* Full width of the body */
+
+            justify-content: space-between; /* Aligns the two sections */
+
+            flex: 1; /* Allow the container to take available space */
+
+        }
+
+        .section {
+
+            width: 45%; /* Adjust width as needed */
+
+            padding: 20px;
+
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+
+            border-radius: 8px;
+
+        }
+
+        h1, h2 {
+
+            text-align: center; /* Center align headings */
+
+        }
+
+        .recommendations {
+
+            text-align: left; /* Left align recommendations */
+
+        }
+
+        .back-button {
+
+            margin: 20px auto; /* Center the button */
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- User Input Section -->
+
+        <div class="section" style="width: 30%;">
+
+            <h2  style="text-align: left;">Your Input</h2>
+
+            <div style="text-align: left;"> <!-- Ensures contents are left-aligned -->
+
+                {% if preferred_cuisine and preferred_meal and location_city and preferred_price_range %}
+
+                    <p><strong>Preferred Cuisine:</strong> {{ preferred_cuisine }}</p>
+
+                    <p><strong>Preferred Meal:</strong> {{ preferred_meal }}</p>
+
+                    <p><strong>Location City:</strong> {{ location_city }}</p>
+
+                    <p><strong>Preferred Price Range:</strong> {{ preferred_price_range }}</p>
+
+                {% else %}
+
+                    <p>No input received.</p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+
+<!-- Recommendations Section -->
+
+<div class="section" style="background-color: #fffae6; width: 60%;">
+
+    <h2>Restaurant Recommendations</h2>
+
+    <div class="recommendations" >
+
+        {% if recommended_restaurants %}
+
+            {% for restaurant in recommended_restaurants %}
+
+                <p class="restaurant-item" data-name="{{ restaurant.name }}">
+
+                    <strong>{{ restaurant.name }}</strong> - {{ restaurant.category }} ({{ restaurant.city }})
+
+                    <span class="tooltip" style="display:none;"></span>
+
+                </p>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No recommendations available based on your preferences.</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+
+    </div>
+
+
+
+    <!-- Button at the bottom -->
+
+    <a href="{% url 'home' %}">
+
+        <button class="back-button">Go Back</button>
+
+    </a>
+
+    
+
+    <script src="{% static 'js/sparkles.js' %}"></script>
+
+    <script>
+
+        const restaurantAttributes = {{ restaurant_attributes|safe }}; // Pass the attributes to a JS variable
+
+    </script>
+
+    <script src="{% static 'js/tooltip.js' %}"></script>
+
+
+
+</body>
+
+</html>
+
+
+
+
+
+styles.css
+
+/* styles.css */
+
+
+
+/* Header Styles */
+
+header {
+
+    background-color: #007B7F; /* Deep Teal background for the header */
+
+    padding: 15px 20px; /* Padding for spacing */
+
+    position: relative; /* Allow absolute positioning for any inner elements */
+
+    z-index: 1000; /* Ensure it stays above other elements */
+
+}
+
+
+
+nav {
+
+    display: flex; /* Use flexbox for layout */
+
+    justify-content: space-between; /* Space items evenly */
+
+    align-items: center; /* Center items vertically */
+
+}
+
+
+
+ul {
+
+    list-style-type: none; /* Remove default list styling */
+
+    margin: 0; /* Remove default margin */
+
+    padding: 0; /* Remove default padding */
+
+    display: flex; /* Display list items in a row */
+
+}
+
+
+
+li {
+
+    margin: 0 15px; /* Space between list items */
+
+}
+
+
+
+a {
+
+    text-decoration: none; /* Remove underline from links */
+
+    color: white; /* White text color for links */
+
+    font-weight: bold; /* Bold text for emphasis */
+
+    transition: color 0.3s; /* Smooth transition for hover effect */
+
+}
+
+
+
+a:hover {
+
+    color: #D8C96A; /* Change color on hover to Golden Sand */
+
+}
+
+
+
+/* Responsive Styles */
+
+@media (max-width: 600px) {
+
+    header {
+
+        padding: 10px; /* Less padding on smaller screens */
+
+    }
+
+    li {
+
+        margin: 0 10px; /* Less margin between items */
+
+    }
+
+}
+
+
+
+
+/* General Styles */
+
+body {
+
+    font-family: 'Arial', sans-serif;
+
+    background-color: #F0F8FF; /* Light background */
+
+    color: #333; /* Dark text for readability */
+
+    margin: 0;
+
+    padding: 0;
+
+    overflow: hidden; /* Prevent scrolling due to moving background */
+
+    position: relative; /* Positioning for moving background */
+
+}
+
+
+
+h1, h2 {
+
+    color: #007B7F; /* Deep Teal */
+
+}
+
+
+
+/* Home Page Styles */
+
+.home-container {
+
+    text-align: center;
+
+    padding: 50px 200px;
+
+    position: relative; /* Ensure child elements are positioned correctly */
+
+    z-index: 1; /* Ensure content is above the background */
+
+}
+
+
+
+.input-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr); /* 2 columns */
+
+    gap: 20px; /* Space between grid items */
+
+    margin-bottom: 20px; /* Space below the grid */
+
+}
+
+
+
+.input-item {
+
+    text-align: left; /* Align labels to the left */
+
+}
+
+
+
+/* Home Page Styles */
+
+.home-container {
+
+    text-align: center;
+
+    padding: 50px 200px;
+
+    position: relative; /* Ensure child elements are positioned correctly */
+
+    z-index: 1; /* Ensure content is above the background */
+
+}
+
+
+
+.input-field {
+
+    padding: 10px;
+
+    border: 2px solid #D8C96A; /* Golden Sand */
+
+    border-radius: 5px;
+
+    width: 80%;
+
+    max-width: 400px;
+
+    font-size: 16px;
+
+}
+
+
+
+.submit-button {
+
+    background-color: #FF6F61; /* Coral Pink */
+
+    color: white;
+
+    border: none;
+
+    padding: 10px 20px;
+
+    border-radius: 5px;
+
+    font-size: 16px;
+
+    cursor: pointer;
+
+    margin-top: 10px;
+
+}
+
+
+
+.submit-button:hover {
+
+    background-color: #D8C96A; /* Change on hover to Golden Sand */
+
+}
+
+
+
+/* Results Page Styles */
+
+.results-container {
+
+    text-align: center;
+
+    padding: 50px 20px;
+
+}
+
+
+
+.recommendations {
+
+    display: flex;                  /* Use flexbox */
+
+    flex-direction: column;        /* Arrange items in a column */
+
+    align-items: center;           /* Center items horizontally */
+
+    text-align: left;              /* Left-align text */
+
+    width: 100%;                   /* Full width to position centrally */
+
+}
+
+.recommendations {
+
+    text-align: left; /* Align text to the left */
+
+}
+
+
+
+.restaurant-item {
+
+    margin: 10px 0; /* Add some spacing between items */
+
+}
+
+
+
+.recommendations p {
+
+    margin: 0; 
+
+    padding: 10px;
+
+    text-align: left;
+
+    /* Remove default margins */
+
+}
+
+
+
+.results {
+
+    background-color: #4B3C6C; /* Midnight Purple */
+
+    color: white;
+
+    padding: 20px;
+
+    border-radius: 5px;
+
+    margin: 20px 0;
+
+}
+
+
+
+.back-button {
+
+    background-color: #50C878; /* Emerald Green */
+
+    color: white;
+
+    border: none;
+
+    padding: 10px 20px;
+
+    border-radius: 5px;
+
+    font-size: 16px;
+
+    cursor: pointer;
+
+}
+
+
+
+.back-button:hover {
+
+    background-color: #007B7F; /* Change on hover to Deep Teal */
+
+}
+
+
+
+/* Moving Background Styles */
+
+.moving-background {
+
+    background-image: url('../images/genie.png'); /* Path to your image */
+
+    background-size: contain;
+
+    background-repeat: no-repeat;
+
+    position: absolute;
+
+    width: 100px; /* Set the width of the image */
+
+    height: 100px; /* Set the height of the image */
+
+    animation: moveBackground 20s linear infinite; /* Adjust speed as needed */
+
+    z-index: 0; /* Ensure it is behind other elements */
+
+}
+
+
+
+@keyframes moveBackground {
+
+    0% {
+
+        transform: translate(0, 0);
+
+    }
+
+    25% {
+
+        transform: translate(calc(100vw - 100px), calc(50vh - 50px)); /* Move to the bottom right */
+
+    }
+
+    50% {
+
+        transform: translate(calc(50vw - 50px), 0); /* Move to the top middle */
+
+    }
+
+    75% {
+
+        transform: translate(0, calc(50vh - 50px)); /* Move to the left middle */
+
+    }
+
+    100% {
+
+        transform: translate(0, 0); /* Back to starting point */
+
+    }
+
+}
+
+
+
+/* Media Queries for Responsiveness */
+
+@media (max-width: 600px) {
+
+    .input-field, .submit-button, .back-button {
+
+        width: 100%;
+
+    }
+
+}
+
+
+
+/* Sparkle effect styles */
+
+/* styles.css */
+
+.sparkle {
+
+    position: absolute;
+
+    width: 10px;  /* Adjust size */
+
+    height: 10px; /* Adjust size */
+
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); /* Star shape */
+
+    pointer-events: none; /* Prevent interaction */
+
+    animation: sparkle-animation 0.5s forwards; /* Animation duration */
+
+}
+
+
+
+@keyframes sparkle-animation {
+
+    0% {
+
+        transform: translateY(0);
+
+        opacity: 1;
+
+    }
+
+    100% {
+
+        transform: translateY(-30px); /* Move sparkle upwards */
+
+        opacity: 0; /* Fade out */
+
+    }
+
+}
+
+
+
+.tooltip {
+
+    display: none; /* Hidden by default */
+
+    background: rgba(255, 255, 255, 0.9);
+
+    border: 1px solid #ccc;
+
+    border-radius: 5px;
+
+    padding: 10px;
+
+    position: absolute;
+
+    z-index: 10; /* Ensure it appears above other elements */
+
+}
+
+
+
+sparkles.js
+
+// static/js/sparkles.js
+
+document.addEventListener('mousemove', function(e) {
+
+    const sparkle = document.createElement('div');
+
+    sparkle.classList.add('sparkle');
+
+    sparkle.style.left = `${e.pageX}px`;
+
+    sparkle.style.top = `${e.pageY}px`;
+
+
+
+    // Randomly select a color for the sparkle
+
+    const colors = ['yellow', 'cyan', 'lightpink'];
+
+    sparkle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+
+
+    document.body.appendChild(sparkle);
+
+
+
+    // Remove the sparkle after animation completes
+
+    sparkle.addEventListener('animationend', function() {
+
+        sparkle.remove();
+
+    });
+
+});
+
+
+
+tooltip.js
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    const restaurantItems = document.querySelectorAll('.restaurant-item');
+
+
+
+    restaurantItems.forEach(item => {
+
+        item.addEventListener('mouseover', function() {
+
+            const name = this.dataset.name;
+
+            const attributes = restaurantAttributes[name];  // Use the JS variable
+
+
+
+            // Create tooltip content
+
+            const tooltipContent = Object.entries(attributes)
+
+                .map(([key, value]) => `${key}: ${value}`)
+
+                .join('<br>');
+
+
+
+            const tooltip = this.querySelector('.tooltip');
+
+            tooltip.innerHTML = tooltipContent;
+
+            tooltip.style.display = 'block';
+
+            tooltip.style.position = 'absolute';
+
+            tooltip.style.backgroundColor = '#fff';
+
+            tooltip.style.border = '1px solid #ccc';
+
+            tooltip.style.padding = '5px';
+
+            tooltip.style.zIndex = '10';
+
+            tooltip.style.left = `${this.offsetLeft}px`;
+
+            tooltip.style.top = `${this.offsetTop + this.offsetHeight}px`;
+
+        });
+
+
+
+        item.addEventListener('mouseout', function() {
+
+            const tooltip = this.querySelector('.tooltip');
+
+            tooltip.style.display = 'none';
+
+        });
+
+    });
+
+});
+
+
+
+
+
+3.3 Screenshots
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+4. Integration of ChatGPT and Gemini into the Proposed System
+
+
+
+The use of large language models (LLMs) such as ChatGPT and Gemini can greatly enhance the recommendation system, particularly by improving user interaction, real-time data retrieval, and personalized suggestions. While both models share foundational architectures, they possess distinctive features that make them suitable for various components of the system.
+
+
+
+4.1 ChatGPT vs. Gemini
+
+
+
+Table 1 provides a detailed comparison between ChatGPT and Gemini, outlining their capabilities and potential advantages for travel planning systems:
+
+
+
+Table 2: Detailed Comparison of ChatGPT and Gemini
+
+Feature 
+
+ChatGPT
+
+Gemini 
+
+Model 
+
+LLM, optimized for dialogue and conversational AI.
+
+LLM with search integration. 
+
+Information Updates
+
+Now supports real-time browsing. (recent update, 2023)
+
+Access to real-time information via search.
+
+Factual Accuracy 
+
+Offers improved factual accuracy with web browsing but varies by context.
+
+Emphasizes providing accurate responses, often referencing sources. 
+
+Creative Output
+
+Strong performance in creative content, such as storytelling.
+
+Strong task-specific abilities (like code generation), with less emphasis on creativity.
+
+Task Performance 
+
+Better at open-ended and conversational tasks.
+
+Efficient in complex, search-supported tasks especially in information retrieval.
+
+Code Generation 
+
+Capable of generating and understanding code.
+
+Capable of generating and understanding code.
+
+Bias and Safety 
+
+Similar safeguards, using human feedback (RLHF) for safety​.
+
+Implements safeguards to reduce bias and harm in outputs.
+
+Response Style 
+
+Provides more detailed, verbose responses depending on context.
+
+Provides concise, direct responses.
+
+Handling Complex Queries
+
+Handles complex queries conversationally, with good language parsing.
+
+Strong with multi-part or research-oriented questions due to search integration.
+
+Multilingual Capability 
+
+Multilingual capabilities are improving, but still developing.
+
+Stronger multilingual support due to Google’s resources.
+
+Personalisation 
+
+Provides tailored responses based on past conversation context​.
+
+Focuses on general responses rather than personalized ones.
+
+
+
+Both ChatGPT and Gemini offer distinct advantages that can be utilized within JourneyGenie's travel recommendation system. ChatGPT’s conversational skills are ideal for handling user queries in real-time, while Gemini’s search integration and multimodal capabilities provide a comprehensive, up-to-date recommendation engine.
+
+
+
+4.2 Architectural Aspects of Gemini and ChatGPT
+
+
+
+The architecture of ChatGPT and Gemini is another critical element in determining their effectiveness within the proposed system. Both models are based on the transformer architecture but are optimized for different use cases.
+
+
+
+Table 3: Architectural Comparison of ChatGPT and Gemini
+
+Feature 
+
+Gemini 
+
+ChatGPT
+
+Developer 
+
+Google AI
+
+Open AI
+
+Model Type
+
+Multimodal Language Model (handles text, images, etc.)
+
+Generative Pre-trained Transformer (GPT) Language Model
+
+Base Architecture
+
+Transformer-based architecture
+
+Transformer-based architecture
+
+Model Variation
+
+- Ultra: Most capable model of Google
+
+- Pro: Versatile model
+
+- Nano: Smaller, task-focused model
+
+- Started with GPT-1
+
+- Evolved to GPT-3.5 and potentially a GPT-4 in future
+
+Training Data
+
+Massive proprietary dataset combining text, code, and potentially other forms of data
+
+Large dataset of text and code with careful filtering for conversational quality and safety
+
+Key Strengths 
+
+- Advanced language understanding.
+
+- Multimodal capabilities.
+
+- Model variations for specific needs.
+
+- Exceptional conversational ability.
+
+- Generates diverse and creative texts,
+
+- Good at following instructions and staying on topic.
+
+Known Weakness
+
+- Access is not widespread causing details to be limited.
+
+- Potential biases and misinformation risks
+
+- Struggles with logic and reasoning
+
+- ‘Jailbroken’ with clever prompts to produce undesirable outputs
+
+
+
+
+
+Figure  3: Architectural Comparison of ChatGPT and Gemini
+
+
+
+This comparison highlights the architectural and functional strengths of each model, which can be leveraged within the proposed system to improve recommendation accuracy, personalization, and user engagement.
+
+
+
+
+
+
+
+
+
+5. Integration of Generative AI in JourneyGenie
+
+
+
+Incorporating Generative AI models like ChatGPT and Gemini into JourneyGenie can significantly enhance the platform’s capabilities, offering a more intelligent, interactive, and user-centric travel planning experience. Below are the key areas where these models can contribute:
+
+
+
+5.1 Personalized Travel Planning with Contextual Awareness
+
+ChatGPT’s conversational AI capabilities can be integrated to handle real-time user interactions, enabling the system to understand the traveler’s preferences based on past conversations. For instance, if a user frequently asks about beach destinations, ChatGPT can recommend similar coastal cities or resorts tailored to the user’s liking.
+
+By using conversation memory, ChatGPT can continuously refine its suggestions, dynamically adapting the travel itinerary as user preferences evolve. This allows JourneyGenie to provide more relevant and personalized experiences, like choosing eco-friendly hotels or recommending hidden gems.
+
+Gemini, with its search integration, can enhance this further by fetching the most recent and location-specific information, ensuring the recommendations are up to date with real-world events, such as weather conditions, hotel availability, or local festivals.
+
+
+
+5.2 Multimodal and Visual Recommendations for Enhanced User Engagement
+
+Gemini’s multimodal capabilities allow for a richer user experience by integrating not only text-based responses but also visual recommendations. Users could receive visual suggestions like hotel images, sightseeing routes, or interactive maps along with their itineraries. For instance, while planning a trip to Paris, JourneyGenie can show real-time images of top-rated restaurants or scenic views from nearby hotels.
+
+Integrating visual content alongside recommendations gives users a more immersive experience, allowing them to make informed decisions faster. This visual-first approach, powered by Gemini, can assist in trip selection by presenting real-time imagery of locations, potential flight routes, or even historical landmarks.
+
+
+
+5.3 Real-Time Travel Updates and Intelligent Itinerary Adjustments
+
+Both ChatGPT and Gemini can be used to power real-time updates to travel itineraries. For example, if a flight is delayed or if weather conditions change, the system can immediately notify the user and offer alternative arrangements, such as suggesting an alternate flight or indoor activities.
+
+Through Gemini’s search integration, the system can fetch current travel advisories, transportation schedules, and booking statuses, ensuring that the recommendations remain current. This feature provides a significant advantage for users dealing with complex travel plans involving multiple destinations or multimodal transportation (flights, trains, buses).
+
+
+
+5.4 Collaborative Filtering and Real-Time Feedback Integration
+
+ChatGPT’s interactive recommendation system can be combined with algorithms like collaborative filtering to predict user preferences based on similar travelers' historical data. This can be particularly useful when recommending accommodations, restaurants, or attractions tailored to a user's past preferences.
+
+Users can provide real-time feedback on suggestions, which the system can immediately integrate into future recommendations. This feedback loop ensures that each interaction with JourneyGenie makes future recommendations smarter and more personalized.
+
+
+
+5.5 AI-Powered Trip Optimization
+
+Generative AI algorithms, like those integrated into Gemini and ChatGPT, can be utilized for intelligent trip optimization. For instance, route optimization algorithms can ensure users receive the most efficient travel routes across multiple destinations, considering factors like time, cost, and traffic.
+
+By analyzing vast amounts of data from flight databases, transportation networks, and user preferences, AI can offer optimized itineraries that maximize convenience and minimize unnecessary travel time or expense. This would particularly benefit users looking to plan complex trips involving multiple countries or cities.
+
+
+
+5.6 Seamless Integration of Third-Party APIs and Data Sources
+
+Gemini’s ability to pull real-time data can be extended through the integration of various third-party APIs like Google Travel, weather APIs, transportation networks, and booking platforms (e.g., Booking.com, TripAdvisor). This allows the AI to gather up-to-the-minute data for hotel prices, availability, tourist spots, weather, and local events, which can be used to recommend real-time itinerary changes or suggest better alternatives.
+
+ChatGPT’s natural language understanding can interpret complex user requests (e.g., “Find me a cozy, pet-friendly hotel in New York City under $200 near Central Park”), while Gemini’s search retrieves current availability and booking details, ensuring seamless real-time data interaction within the system.
+
+
+
+5.7 Advanced User Personalization and Privacy
+
+Utilizing ChatGPT’s conversational history feature, JourneyGenie can offer a deeply personalized experience where the platform remembers user preferences, past trips, and common travel queries. This will allow the system to anticipate the user's needs and recommend destinations or travel options before they even ask, thereby enhancing user engagement and satisfaction.
+
+Privacy safeguards from both ChatGPT and Gemini ensure that personal data remains protected while delivering a personalized experience. Using anonymized data to learn user patterns while maintaining GDPR compliance, the system can balance personalization with user privacy effectively.
+
+
+
+6. Proposed Workflow for AI Integration in the Proposed System
+
+
+
+The integration of ChatGPT and Gemini can follow the following workflow within JourneyGenie:
+
+
+
+User Input and Query Processing: ChatGPT handles user input, translating travel queries into actionable insights.
+
+Real-Time Data Fetching: Gemini fetches real-time data from third-party APIs (e.g., flights, weather, hotels) based on user preferences.
+
+Recommendation and Personalization: Both ChatGPT and Gemini collaborate to generate personalized, optimized travel suggestions.
+
+Visual Feedback: Gemini’s multimodal capabilities provide interactive maps, location images, and other media-based suggestions.
+
+Itinerary Updates and Adjustments: In case of real-time changes (flight delays, weather), Gemini dynamically updates travel plans, offering alternatives.
+
+User Feedback Integration: User feedback on recommendations improves future suggestions, enhancing personalization and relevance.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+7. Testing
+
+
+
+7.1 Test Strategies
+
+Testing is a crucial phase in the development of JourneyGenie to ensure the reliability and functionality of the system. It involves various types of tests to validate different aspects of the application.
+
+
+
+7.1.1 Unit Testing
+
+Unit testing of JourneyGenie will focus on individual functions and modules to ensure each performs as expected. Sample unit test cases include:
+
+Testing the recommendation algorithm:
+
+Input: Preferred cuisine, meal type, and city.
+
+Expected Output: A list of recommended restaurants that match the criteria.
+
+Testing the user registration function:
+
+Input: Valid inputs (correct email format, password length) and invalid inputs (missing fields, incorrect email).
+
+Expected Output: Success message for valid inputs and error messages for invalid ones.
+
+Testing the tooltip display function:
+
+Input: Hovering over a restaurant name.
+
+Expected Output: Display of tooltip containing restaurant details like star rating, price range, and sentiment score.
+
+
+
+7.1.2 Functional Testing
+
+Functional testing will verify that the core functionalities meet the specified requirements. Sample functional test cases include:
+
+Testing the recommendation form submission:
+
+Input: Submitting a preference form with a selected cuisine, meal type, and city.
+
+Expected Output: Display of a recommendation list on `results.html`.
+
+Testing the user profile update functionality:
+
+Input: Modifying profile details (e.g., changing password, updating location).
+
+Expected Output: Success message after updating details and proper reflection in the user profile.
+
+Testing the tooltip display with detailed information:
+
+Action: Hovering over a restaurant recommendation.
+
+Expected Output: Display of restaurant details in a tooltip.
+
+User interfaces will be thoroughly tested for usability and accessibility.
+
+
+
+7.1.3 Integration Testing
+
+Integration testing of JourneyGenie evaluates the interactions between different components to ensure they work together seamlessly. Sample integration test cases include:
+
+Testing the interaction between user input form and recommendation engine:
+
+Action: User submits preferences through `home.html`.
+
+Expected Output: Backend processes the data, and the user is directed to `results.html` with a list of recommendations.
+
+Testing data synchronization between the database and the user interface:
+
+Action: A new restaurant is added to the database.
+
+Expected Output: The new restaurant appears in the recommendation results when matching the user's criteria.
+
+Testing the tooltip feature's interaction with the backend:
+
+Action: Hover over a restaurant name.
+
+Expected Output: Accurate fetching and display of restaurant details from the database.
+
+Security testing will be an integral part of integration testing to identify vulnerabilities in data transmission and storage.
+
+
+
+7.2 Test Cases and Reports
+
+7.2.1 Unit Testing
+
+Unit testing for JourneyGenie will focus on validating the functionality of individual components within the application. Each module will have specific test cases designed to ensure expected behavior. Sample unit test cases may include:
+
+Testing User Authentication: Validating user login with correct credentials and ensuring appropriate error messages for invalid credentials.
+
+Testing Recommendation Algorithm: Evaluating the accuracy of restaurant recommendations based on various inputs (cuisine type, meal type, and city).
+
+Testing Tooltip Functionality: Ensuring that tooltips display accurate information about recommended restaurants when hovered over.
+
+Reports will document the results of each unit test, indicating whether they passed or failed. For failed tests, detailed descriptions of the encountered issues (e.g., incorrect outputs, unhandled exceptions) will be provided for developers to address.
+
+
+
+7.2.2 Functional Testing
+
+Functional testing will assess the overall functionality of the JourneyGenie app to ensure all features meet specified requirements. Sample functional test cases may include:
+
+Testing Restaurant Search: Validating the ability to search for restaurants using different filters (e.g., cuisine, price range) and ensuring results are displayed correctly.
+
+Testing User Profile Management: Verifying that users can create, update, and delete their profiles without issues.
+
+Testing Favorites Functionality: Ensuring users can add and remove restaurants from their favorites list, and that the list displays correctly upon retrieval.
+
+Reports will summarize test coverage, including pass/fail results for each test case. Any defects identified during functional testing, such as incorrect data retrieval or display issues, will be documented for further investigation.
+
+7.2.3 Integration Testing
+
+Integration testing will evaluate the interactions between different components of the JourneyGenie app to ensure seamless functionality. Sample integration test cases may include:
+
+Testing User Journey: Validating the complete flow from user registration to receiving personalized restaurant recommendations.
+
+Testing Integration with External APIs: Ensuring proper communication with third-party services for restaurant data retrieval and ensuring data accuracy.
+
+Testing Concurrent Requests: Evaluating the app's performance and stability when multiple users request recommendations simultaneously.
+
+Reports will detail the outcomes of each integration test, highlighting any issues encountered, such as data mismatches or API call failures. These insights will help identify areas needing improvement in component interactions.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+8. Conclusion
+
+
+
+The rapid advancement of Artificial Intelligence (AI) is transforming industries across the globe, and the travel and tourism sector is no exception. This paper explored the impact of AI technologies on customer experience, operations, and sustainability in tourism, with a focus on the integration of ChatGPT and Gemini into a travel recommendation system, JourneyGenie. By analyzing the role of generative AI models, we demonstrated how these technologies can deliver highly personalized, real-time, and interactive experiences that align with travelers' evolving preferences.
+
+
+
+JourneyGenie capitalizes on ChatGPT’s conversational abilities to offer contextual, tailored travel recommendations, while Gemini enhances the system with its search integration, multimodal capabilities, and up-to-date data. These AI models complement each other by addressing key challenges in the travel planning process, such as real-time itinerary updates, personalized suggestions, and efficient handling of user feedback. This dual-approach showcases how combining conversational AI with search-enabled technologies can create a more seamless and enriched user experience.
+
+
+
+From the perspective of operations, the integration of AI into travel platforms like JourneyGenie can streamline processes, enhance efficiency, and reduce human intervention. AI can optimize travel routes, monitor booking statuses, and provide intelligent recommendations based on a user's preferences and real-world data. This not only minimizes time spent by users but also enhances operational effectiveness for service providers in the travel industry.
+
+
+
+In terms of sustainability, AI-driven platforms can promote eco-friendly travel by recommending greener alternatives such as sustainable hotels, eco-conscious airlines, or low-impact tours. AI models can analyze and highlight options that reduce the carbon footprint of travelers, helping to foster a more sustainable tourism industry.
+
+
+
+However, the integration of AI into tourism platforms does not come without its challenges. Privacy concerns, the ethical use of data, and ensuring transparency in AI algorithms are key issues that must be addressed as the industry adopts these technologies. Both ChatGPT and Gemini have built-in safeguards, such as privacy protections and bias mitigation, but continuous improvements are needed to ensure the responsible use of AI in this domain.
+
+In conclusion, AI technologies like ChatGPT and Gemini have the potential to significantly enhance the customer experience, improve operational efficiency, and contribute to sustainability in the tourism sector. As the industry continues to evolve, platforms like JourneyGenie will set the standard for AI-driven travel planning, offering a seamless blend of personalized recommendations, real-time updates, and interactive user engagement. With AI playing an increasingly important role in tourism, the future promises a more efficient, tailored, and environmentally conscious travel experience. As businesses continue to adopt AI, addressing challenges related to privacy, ethics, and technical difficulties will remain critical to ensuring that AI is harnessed for the benefit of both travelers and the planet.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+9. References
+
+
+
+Ankita Mudhale, Madhuri Shirmale, Vedant Kudalkar, Rishikesh Motiray, Sharique Ahmad (2024) Travel Itinerary Planner Using AI www.irjet.net
+
+
+
+Nitin Liladhar Rane, Saurabh P. Choudhary, Jayesh Rane (2024) Gemini versus ChatGPT: applications, performance, architecture, capabilities, and implementation DOI: https://doi.org/10.48185/jaai.v5i1.1052
+
+
+
+Miguel-Ángel García-Madurga, and Ana-Julia Grilló-Méndez (2023) Artificial Intelligence in the Tourism Industry: An Overview of Reviews https://doi.org/10.3390/admsci13080172
+
+
+
+
+
+K. Venkat Manideep, R. Atuliya, Vinayak Viswan, Durgapu Aakash Ganesh, Spoorti B Reddy, Prof. Sahana Shetty (2024) Trip Planner Using Generative AI https://www.ijfmr.com/
+
+
+
+Jian Xie, Kai Zhang, Jiangjie Chen, Tinghui Zhu, Renze Lou, Yuandong Tian, Yanghua Xiao, Yu Su (2024) TravelPlanner: A Benchmark for Real-World Planning with Language Agents https://arxiv.org/abs/2402.01622
+
+
+
+
+
+Khudaija Pinjari, Aditi Vetal, Vedant Satote, Gayatri Raut (2023) Smart Travel Planner based on AI DOI: 10.48175/IJARSCT-11254
+
+
+
+Yogesh K. Dwivedi, Neeraj Pandey, Wendy Currie, Adrian Micu (2023) Leveraging ChatGPT and other generative artificial intelligence (AI)-based applications in the hospitality and tourism industry: practices, challenges and research agenda DOI 10.1108/IJCHM-05-2023-0686
+
+
+
+
+
+Komal Londhea, Nikita Dharmadhikaria, Parth Zaveria, Unal Sakoglub (2023) Enhanced Travel Experience using Artificial Intelligence : A Data-driven Approach 10.1016/j.procs.2024.04.182
+
+
+
+Rajasshrie Pillai, Brijesh Sivathanu (2020) Adoption of AI-based chatbots for
+
+
+
+
+
+hospitality and tourism DOI 10.1108/IJCHM-04-2020-0259
+
+
+
+10. Annexures
+
+Annexure A: Trello Workspace Screenshots
+
+This annexure provides an overview of the Trello workspace used to manage the workflow of the JourneyGenie application. The screenshots illustrate the organization of tasks, progress tracking, and collaborative efforts among team members.
+
+Screenshot 1: Project Overview
+
+
+This screenshot shows the overall layout of the Trello workspace, including different task boards representing project goals and phases.
+
+Screenshot 2: Research Task Board
+
+
+
+This image captures the current tasks assigned to team members and their statuses for the research paper written for this project.
+
+Screenshot 3: Implementation Task Board
+
+
+This image captures the current tasks assigned to team members and their statuses for implementing the application for this project.

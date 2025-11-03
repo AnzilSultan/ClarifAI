@@ -1,5 +1,7 @@
 import { Tabs } from "expo-router";
 import React from "react";
+import { View, ActivityIndicator } from "react-native";
+
 import { Home, Scan, FileText, Bell, User } from "lucide-react-native";
 import { useAuth } from "@/contexts/AuthContext";
 import { Redirect } from "expo-router";
@@ -7,8 +9,12 @@ import { Redirect } from "expo-router";
 export default function TabLayout() {
   const { user, loading } = useAuth();
 
-  if (loading) {
-    return null;
+  if (loading && !user) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color="#2563EB" />
+      </View>
+    );
   }
 
   if (!user) {

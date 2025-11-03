@@ -25,6 +25,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useReminders } from '@/contexts/ReminderContext';
 import { useQuery } from '@tanstack/react-query';
 import { getRecentReports } from '@/services/reportService';
+import { getFirestore, collection, getDocs, query as firestoreQuery } from 'firebase/firestore';
 
 export default function HomeScreen() {
   const { user } = useAuth();
@@ -38,14 +39,26 @@ export default function HomeScreen() {
   });
 
   useEffect(() => {
-    // Check if emergency contacts are configured
     const checkEmergencyContacts = async () => {
-      // This would check if user has emergency contacts configured
-      // For now, we'll show the warning if no contacts are set
-      const hasEmergencyContacts = false; // Replace with actual check
-      if (!hasEmergencyContacts) {
-        setShowEmergencyWarning(true);
-        setTimeout(() => setShowEmergencyWarning(false), 5000);
+      if (!user?.uid) return;
+      
+      try {
+        const db = getFirestore();
+        const contactsRef = collection(db, 'users', user.uid, 'emergencyContacts');
+        const snapshot = await getDocs(contactsRef);
+        
+        const hasEmergencyContacts = !snapshot.empty;
+        console.log('🚨 Emergency contacts check:', {
+          contactCount: snapshot.size,
+          hasContacts: hasEmergencyContacts
+        });
+        
+        if (!hasEmergencyContacts) {
+          setShowEmergencyWarning(true);
+          setTimeout(() => setShowEmergencyWarning(false), 5000);
+        }
+      } catch (error) {
+        console.warn('Failed to check emergency contacts:', error);
       }
     };
     
@@ -61,37 +74,12 @@ export default function HomeScreen() {
   });
 
   const handleEmergencyAlert = () => {
-    Alert.alert(
-      t('emergencyAlert'),
-      t('confirmEmergencyAlert'),
-      [
-        { text: t('cancel'), style: 'cancel' },
-        { 
-          text: t('confirm'), 
-          style: 'destructive',
-          onPress: () => router.push('/emergency')
-        }
-      ]
-    );
+    router.push('/emergency');
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Emergency Warning */}
-      {showEmergencyWarning && (
-        <View style={styles.warningBanner}>
-          <AlertTriangle size={20} color="#F59E0B" />
-          <Text style={styles.warningText}>
-            Emergency contacts not configured. Set them up in Profile.
-          </Text>
-          <TouchableOpacity onPress={() => setShowEmergencyWarning(false)}>
-            <Text style={styles.warningClose}>×</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-      
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        {/* Header */}
         <LinearGradient
           colors={['#2563EB', '#3B82F6']}
           style={styles.header}
@@ -99,7 +87,7 @@ export default function HomeScreen() {
           <View style={styles.headerContent}>
             <View>
               <Text style={styles.greeting}>{t('goodMorning')}</Text>
-              <Text style={styles.userName}>{user?.displayName || t('user')}</Text>
+              <Text style={styles.userName}>{user?.displayName || user?.email?.split('@')[0] || 'User'}</Text>
             </View>
             <TouchableOpacity
               style={styles.emergencyButton}
@@ -110,7 +98,6 @@ export default function HomeScreen() {
           </View>
         </LinearGradient>
 
-        {/* Quick Actions */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{t('quickActions')}</Text>
           <View style={styles.quickActions}>
@@ -148,8 +135,7 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* Today's Reminders */}
-        <View style={styles.section}>
+        <View style={[styles.section, styles.sectionTight]}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>{t('todayReminders')}</Text>
             <TouchableOpacity onPress={() => router.push('/(tabs)/reminders')}>
@@ -187,7 +173,6 @@ export default function HomeScreen() {
           )}
         </View>
 
-        {/* Recent Reports */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>{t('recentReports')}</Text>
@@ -233,7 +218,6 @@ export default function HomeScreen() {
           )}
         </View>
 
-        {/* Health Stats */}
         <View style={[styles.section, { paddingBottom: 32 }]}>
           <Text style={styles.sectionTitle}>{t('healthOverview')}</Text>
           <View style={styles.statsGrid}>
@@ -250,6 +234,18 @@ export default function HomeScreen() {
           </View>
         </View>
       </ScrollView>
+      
+      {showEmergencyWarning && (
+        <View style={styles.floatingWarning}>
+          <AlertTriangle size={20} color="#FFFFFF" />
+          <Text style={styles.floatingWarningText}>
+            Emergency contacts not configured. Set them up in Profile.
+          </Text>
+          <TouchableOpacity onPress={() => setShowEmergencyWarning(false)}>
+            <Text style={styles.floatingWarningClose}>×</Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -294,7 +290,10 @@ const styles = StyleSheet.create({
   },
   section: {
     paddingHorizontal: 24,
-    marginTop: 24,
+    marginTop: 16,
+  },
+  sectionTight: {
+    marginTop: 8,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -317,7 +316,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'space-between',
     marginTop: 16,
-    marginBottom: 8,
+    marginBottom: 4,
   },
   actionCard: {
     width: '48%',
@@ -325,7 +324,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 6,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -491,14 +490,42 @@ const styles = StyleSheet.create({
     borderLeftColor: '#F59E0B',
   },
   warningText: {
-    flex: 1,
-    fontSize: 14,
     color: '#92400E',
     marginLeft: 8,
   },
   warningClose: {
     fontSize: 20,
     color: '#92400E',
+    fontWeight: 'bold',
+    paddingHorizontal: 8,
+  },
+  floatingWarning: {
+    position: 'absolute',
+    top: 60,
+    left: 16,
+    right: 16,
+    backgroundColor: '#EF4444',
+    borderRadius: 12,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+    zIndex: 1000,
+  },
+  floatingWarningText: {
+    flex: 1,
+    fontSize: 14,
+    color: '#FFFFFF',
+    marginLeft: 8,
+    fontWeight: '500',
+  },
+  floatingWarningClose: {
+    fontSize: 24,
+    color: '#FFFFFF',
     fontWeight: 'bold',
     paddingHorizontal: 8,
   },

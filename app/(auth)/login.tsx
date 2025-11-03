@@ -24,7 +24,8 @@ export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const { login } = useAuth();
+  const [resetLoading, setResetLoading] = useState(false);
+  const { login, resetPassword } = useAuth();
   const { t } = useLanguage();
 
   const handleLogin = async () => {
@@ -34,7 +35,6 @@ export default function LoginScreen() {
       setError('Please fill in all fields');
       return;
     }
-
     if (!email.includes('@')) {
       setError('Please enter a valid email address');
       return;
@@ -43,11 +43,37 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       await login(email.trim().toLowerCase(), password);
-      router.replace('/(tabs)');
     } catch (error: any) {
       setError(error.message || 'Login failed');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    if (!email) {
+      setError('Please enter your email address first');
+      return;
+    }
+    if (!email.includes('@')) {
+      setError('Please enter a valid email address');
+      return;
+    }
+
+    setResetLoading(true);
+    setError('');
+    
+    try {
+      await resetPassword(email.trim().toLowerCase());
+      Alert.alert(
+        'Password Reset Email Sent',
+        'Please check your email for instructions to reset your password.',
+        [{ text: 'OK' }]
+      );
+    } catch (error: any) {
+      setError(error.message || 'Failed to send password reset email');
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -76,6 +102,7 @@ export default function LoginScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder={t('email')}
+                  placeholderTextColor="#9CA3AF"
                   value={email}
                   onChangeText={setEmail}
                   keyboardType="email-address"
@@ -89,6 +116,7 @@ export default function LoginScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder={t('password')}
+                  placeholderTextColor="#9CA3AF"
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry={!showPassword}
@@ -127,9 +155,14 @@ export default function LoginScreen() {
 
               <TouchableOpacity
                 style={styles.forgotPasswordButton}
-                onPress={() => Alert.alert('Forgot Password', 'Password reset functionality will be implemented soon.')}
+                onPress={handleForgotPassword}
+                disabled={resetLoading}
               >
-                <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+                {resetLoading ? (
+                  <ActivityIndicator color="#2563EB" size="small" />
+                ) : (
+                  <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+                )}
               </TouchableOpacity>
 
               <TouchableOpacity
